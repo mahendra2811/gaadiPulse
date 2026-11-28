@@ -1,0 +1,10 @@
+appId: com.pooniya.gaadipulse
+name: First-run welcome and skip
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Your whole garage. One clear view."
+- assertVisible: "Owner — manage a vehicle and choose who can see its records."
+- assertVisible: "Pilot — record activity for vehicles shared with your verified account."
+- tapOn: "Skip"
+- assertVisible: "Welcome back"

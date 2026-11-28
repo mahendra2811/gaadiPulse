@@ -14,6 +14,7 @@ Use this page to find the current reference. The product brief describes intende
 
 - [Local setup](LOCAL_SETUP.md) and [commands/troubleshooting](COMMANDS_AND_TROUBLESHOOTING.md).
 - [External setup and release](EXTERNAL_SETUP_AND_RELEASE.md), [Android release commands](ANDROID_RELEASE_COMMANDS.md), and [manual release checklist](MANUAL_ACTIONS_AFTER_3_PROMPTS.md).
+- [Release process](RELEASE_PROCESS.md), [scalability/cost operations](SCALABILITY_COST_RUNBOOK.md), and [Play listing/Data Safety review](marketing/PLAY_STORE_LISTING_REVIEW.md).
 - [Privacy policy](PRIVACY_POLICY.md), [Google Play privacy notes](GOOGLE_PLAY_PRIVACY_NOTES.md), and [account deletion copy draft](ACCOUNT_DELETION_PAGE_DRAFT.md). Legal text is not approved for publication until operator details and behavior are verified.
 
 ## Product and implementation references
@@ -26,6 +27,7 @@ Use this page to find the current reference. The product brief describes intende
 ## QA and implementation history
 
 - [QA status and release gates](QA_TEST_MATRIX.md) and [feature acceptance scenarios](FEATURE_ACCEPTANCE_MATRIX.md).
+- [Feedback triage](FEEDBACK_TRIAGE.md), [known issues](KNOWN_ISSUES.md), [public roadmap draft](PUBLIC_ROADMAP.md), and [Stage 4 handoff](STAGE_4_HANDOFF.md).
 - [Stage 1 handoff](STAGE_1_HANDOFF.md), [Stage 2 handoff](STAGE_2_HANDOFF.md), [Stage 3 handoff](STAGE_3_HANDOFF.md), and [handoff template](STAGE_HANDOFF_TEMPLATE.md).
 - [Plan index](plan/README.md) distinguishes completed implementation notes from open proposals. Check the latest handoff before acting on any plan.
 - [Focused first-release plan](FOCUSED_RELEASE_PLAN.md) is a historical snapshot of the temporary November rollout; the product brief and latest handoff supersede its feature-availability table.

@@ -108,6 +108,16 @@ After a successful build, the AAB is copied to the current directory by default;
 
 ## 4. Build an installable release APK
 
+Local Expo-generated Android projects set a high `versionCode` (`1000000`) for
+debug variants through the app config plugin. This lets a locally built debug
+APK update an installed Play/EAS build with a lower code. Release variants keep
+their normal version code, and production EAS builds continue using their
+remote counter configured by `cli.appVersionSource: "remote"` and
+`production.autoIncrement: true`. Never upload the local debug APK to Play.
+Android still requires the same signing key for an in-place update; if Android
+reports a signature mismatch, uninstall the existing app before installing the
+local debug build (this removes its on-device data).
+
 Google Play accepts the AAB; an APK is useful for direct installation and device smoke testing. The existing `preview` profile creates an APK but uses the preview profile/environment, so it is not automatically equivalent to the production build.
 
 For an APK built using production settings, add this profile under `build` in `eas.json` once, alongside the existing profiles:

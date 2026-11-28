@@ -6,6 +6,7 @@ import {
 } from "@/src/features/reports/reportData";
 import { reportCsv } from "@/src/features/reports/csv";
 import { reportHtml } from "@/src/features/reports/reportHtml";
+import { fuelIntervals } from "@/src/utils/fuelEconomy";
 const vehicle = {
   id: "v1",
   nickname: "<Truck>",
@@ -75,6 +76,78 @@ function sample(canReadMeters = true) {
   });
 }
 describe("report dataset and exports", () => {
+  it("calculates full-to-full mileage with intermediate partial fills", () => {
+    const intervals = fuelIntervals([
+      {
+        id: "full-1",
+        event_at: "2026-04-01T09:00:00Z",
+        quantity: 10,
+        unit: "L",
+        energy_type: "DIESEL",
+        is_full_tank: true,
+        km: 1000,
+        hours: null,
+        reading_at: "2026-04-01T09:00:00Z",
+        amount_paise: 10000,
+      },
+      {
+        id: "partial",
+        event_at: "2026-04-02T09:00:00Z",
+        quantity: 3,
+        unit: "L",
+        energy_type: "DIESEL",
+        is_full_tank: false,
+        km: 1100,
+        hours: null,
+        reading_at: "2026-04-02T09:00:00Z",
+        amount_paise: 3000,
+      },
+      {
+        id: "full-2",
+        event_at: "2026-04-03T09:00:00Z",
+        quantity: 7,
+        unit: "L",
+        energy_type: "DIESEL",
+        is_full_tank: true,
+        km: 1200,
+        hours: null,
+        reading_at: "2026-04-03T09:00:00Z",
+        amount_paise: 7000,
+      },
+    ]);
+    expect(intervals).toHaveLength(1);
+    expect(intervals[0]).toMatchObject({
+      distance: 200,
+      quantity: 10,
+      kmPerUnit: 20,
+      costPerKm: 50,
+    });
+  });
+
+  it("rejects mileage when readings decrease or duplicate timestamps", () => {
+    const base = {
+      unit: "L",
+      energy_type: "PETROL",
+      is_full_tank: true,
+      hours: null,
+      quantity: 10,
+      reading_at: "2026-04-01T09:00:00Z",
+    };
+    const result = fuelIntervals([
+      { ...base, id: "one", event_at: "2026-04-01T09:00:00Z", km: 100 },
+      { ...base, id: "two", event_at: "2026-04-02T09:00:00Z", km: 90 },
+      { ...base, id: "three", event_at: "2026-04-02T09:00:00Z", km: 200 },
+      {
+        ...base,
+        id: "four",
+        event_at: "2026-04-03T09:00:00Z",
+        reading_at: "2026-04-03T09:00:00Z",
+        km: 300,
+      },
+    ]);
+    expect(result).toEqual([]);
+  });
+
   it("uses bounded calendar periods including year rollover", () => {
     expect(reportBounds("week", "2026-01-01")).toEqual({
       start: "2025-12-29",

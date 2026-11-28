@@ -1269,7 +1269,13 @@
     "helpContent093": "Where can I ask for privacy or deletion help?",
     "helpContent094": "Open Privacy and terms or Security and data for the operator contact. Include enough detail for the operator to identify the issue, but never send passwords or verification codes.",
     "helpDescription": "Practical answers for recording and sharing vehicle information. Available actions depend on your vehicle role and permissions.",
-    "helpTitle": "Help"
+    "helpTitle": "Help",
+    "helpContactTitle": "Contact and feedback",
+    "helpContactPrivacy": "These actions open your email app. App version and device type are included for troubleshooting; review the message and remove anything you do not want to share before sending.",
+    "helpContactSupport": "Contact support",
+    "helpReportBug": "Report a bug",
+    "helpSuggestFeature": "Suggest a feature",
+    "helpReportCalculation": "Report an incorrect vehicle calculation"
   },
   "banners": {
     "bannerExpenses": "Expenses and service: keep track of vehicle costs.",

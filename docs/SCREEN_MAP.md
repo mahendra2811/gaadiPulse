@@ -29,7 +29,7 @@ Composed screens are reused for related modules; no empty files are counted as d
 | `/settings`, `/settings/profile`                | Theme, persisted locale, profile/timezone, explicit opt-in analytics, notification preferences and sign-out                                                                                 |
 | `/settings/sync`                                | Compatibility route for connection settings; no offline queue or durable drafts                                                                                                             |
 | `/settings/security`                            | Account deletion request/dependency explanation and Android settings                                                                                                                        |
-| `/settings/help`, `/settings/about`             | Operational help, permanent What's New section, update/review/share/feedback actions and product identity                                                                                   |
+| `/settings/help`, `/settings/about`             | FAQ and support actions (email, bug, feature and calculation report); permanent What's New, update/review/share/feedback actions and product identity                                       |
 
 Vehicle roles are resolved per membership. Financial read/create/edit permissions are independent. `progress.view` gives Pilots only their own submissions, with Owner-only fields removed by SQL. Permission checks in UI do not replace backend RLS/RPC authorization. Owner-only deep links are rejected by the server. Native date/time dialogs are Android-specific; ISO inputs remain the fallback. Photo capture, uploads, GPS and untranslated Hindi are deliberately unavailable.
 

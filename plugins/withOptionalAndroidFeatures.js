@@ -1,4 +1,7 @@
-const { withAndroidManifest } = require("expo/config-plugins");
+const {
+  withAndroidManifest,
+  withAppBuildGradle,
+} = require("expo/config-plugins");
 
 const OPTIONAL_FEATURES = [
   "android.hardware.screen.portrait",
@@ -6,7 +9,7 @@ const OPTIONAL_FEATURES = [
 ];
 
 module.exports = function withOptionalAndroidFeatures(config) {
-  return withAndroidManifest(config, (mod) => {
+  config = withAndroidManifest(config, (mod) => {
     const manifest = mod.modResults.manifest;
     const features = manifest["uses-feature"] ?? [];
 
@@ -24,6 +27,18 @@ module.exports = function withOptionalAndroidFeatures(config) {
     }
 
     manifest["uses-feature"] = features;
+    return mod;
+  });
+
+  return withAppBuildGradle(config, (mod) => {
+    // Local debug builds should update an installed Play/EAS build regardless
+    // of its remote versionCode. Keep store versioning on EAS's remote counter.
+    if (mod.modResults.language === "groovy") {
+      mod.modResults.contents = mod.modResults.contents.replace(
+        /versionCode\s+(\d+)/,
+        'versionCode (gradle.startParameter.taskNames.any { it.toLowerCase().contains("debug") } ? 1000000 : $1)',
+      );
+    }
     return mod;
   });
 };

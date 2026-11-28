@@ -1,21 +1,83 @@
 # QA and release verification
 
-This page is the forward-looking verification checklist. The [latest Stage 3 handoff](STAGE_3_HANDOFF.md) is the historical evidence log; use its newest dated entry for commands actually run. A source feature or bundle export is not proof of hosted or device behavior.
+This is the release checklist and the evidence log for automated tests currently
+in source. A green unit/migration suite is not proof of hosted or device
+behavior.
 
-## Current verification boundary
+## Automated baseline
 
-- Source-level checks have passed for specific changes, including TypeScript, lint, tests, Expo export and a debug Android build; check the handoff entry for exact commands and scope.
-- Hosted Supabase authorization, current migration deployment, live identity providers, and full real-account workflows still require explicit evidence from the target environment.
-- Physical-device accessibility/layout checks and signed release validation must be recorded when performed.
-- Authenticated data is online-only. There are no supported offline record drafts, local ledger cache, or automatic reconnect uploads.
+Run from the repository root, using Node 24 and `npm ci`:
 
-## Before release
+```sh
+npm run format:check
+npm run lint
+npm run typecheck
+npm run i18n:check:required
+npm test -- --maxWorkers=1
+npx expo config --type public
+```
 
-1. Run formatting, strict TypeScript, lint, and the complete unit/migration test suite. Record failures without treating unrelated checks as passed.
-2. Apply pending migrations to a disposable local Supabase instance in order. Verify the full migration chain, then review target migration history before any hosted application. Never reset a real database.
-3. Exercise authenticated Supabase flows with two Owners, multiple Pilots, and an outsider. Check direct API/RLS access, verified email grants, revocation, financial-field visibility, owner-only answers, archived/deleted vehicles, duplicate operations and revision conflicts.
-4. With real development accounts, exercise garage, fuel/charging, expenses, meter observations, collaboration, progress, documents, reminders and reports that are enabled in the target build. Confirm failures have retry/recovery and no unintended write occurs.
-5. On Android, test 320dp/360dp layouts, large text, keyboard and safe areas, Back/discard, loading/errors, accessibility labels and reduced motion. Verify notifications and export behavior on-device where applicable.
-6. Build and install the intended signed release candidate. Verify package/signing/provider configuration, privacy declarations, deletion/retention operation and Play Console details before publication.
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs these checks on
+pull requests and pushes to `Main`/`main`. The current locally observed suite
+has 34 passing files and 120 passing tests, including TypeScript-in-PGlite
+migration-chain checks and the Owner/Pilot SQL policy fixtures. CI has not yet
+run in GitHub. Add required branch protection on the repository to block merges when
+`CI / Static checks and tests` fails; the local checkout cannot configure
+GitHub rules.
 
-Use [feature acceptance scenarios](FEATURE_ACCEPTANCE_MATRIX.md) for detailed expected outcomes and [external setup](EXTERNAL_SETUP_AND_RELEASE.md) for operator-owned requirements.
+## Test coverage map
+
+- Business logic: money/currency, fuel intervals, report totals and exports,
+  reminder recurrence/timezones, permissions, access history, settings and
+  locale rules have Vitest tests.
+- SQL behavior: full chronological migration chain, vehicle access policies,
+  duplicate operation constraints, record deletion and report/query functions
+  are exercised in PGlite. PGlite does not emulate Supabase Auth, API gateway,
+  Edge runtime, Storage or hosted RLS configuration.
+- Component/E2E: no React Native Testing Library or Maestro dependencies were
+  installed during this pass. `.maestro/first-run.yaml` is a starter native
+  smoke flow; it is **not run** and needs an installed app, Maestro CLI and a
+  UI-label-compatible development build.
+- High-value user paths without automated integration coverage: auth refresh /
+  expiry against Supabase, push permission denial and notification deep links,
+  interrupted server writes, poor network/process death, upgrade from the
+  currently installed Play build, signed document/report access, Android Hindi
+  rendering and low-end device resource use.
+
+## Manual and release checklist
+
+- [ ] Test verified email OTP, Google PKCE, expired access token, refresh,
+      logout and account switch on a disposable staging account.
+- [ ] Test two Owners, multiple Pilots and an outsider with direct RLS/API
+      requests; exercise each per-vehicle permission combination and revocation.
+- [ ] Test fuel inputs, full-to-full and partial fills, inconsistent/reset /
+      decreasing/duplicate meter values, late observations, expenses, EMI and
+      maintenance linkage. Do not infer mileage without valid anchors.
+- [ ] Test recurring/date/meter reminders across vehicle timezones and DST;
+      test quiet hours, permission denial, invalid push tokens and deep-link access.
+- [ ] Test duplicate create retries and an interrupted response using the same
+      operation ID; verify exactly one committed record and truthful UI recovery.
+- [ ] Test connection loss, slow network, reconnect, foreground refresh and
+      repeated taps. Online-only writes must never be reported as successful until
+      confirmed by the server.
+- [ ] Apply upgrades from a disposable copy of the previous schema and from an
+      anonymized pre-release backup; verify migration order and recovery. Never reset
+      the live database.
+- [ ] Test 320dp/360dp Android, Hindi and English, 200% font size, TalkBack,
+      keyboard, reduced motion, Back navigation and notification permission denial.
+- [ ] Install signed internal/closed-track AAB on supported low-end Android
+      devices. Inspect cold start, splash dismissal, CPU/memory/battery, ANRs,
+      notifications and upgrade behavior.
+- [ ] Review Play Data Safety and privacy declarations against actual app,
+      backend, telemetry and SDK behavior. Confirm keywords and listing claims match
+      features available in the submitted build.
+- [ ] Verify EAS environment isolation, secret access, version/build-number
+      increments, signing credentials, staged internal/closed testing, approval,
+      rollback instructions and store release notes.
+
+## Current external boundary
+
+GitHub branch protection and CI execution, EAS credential configuration, Play
+Console submission/tracks/Data Safety, low-end physical-device testing,
+production load testing, Supabase usage alerts, backup/restore drills and live
+RLS verification remain operator-owned release gates.

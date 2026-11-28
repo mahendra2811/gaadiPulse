@@ -1,15 +1,16 @@
 # External setup and release
 
-This guide describes operator-owned configuration. No credentials, external deployment or Play release was performed. The user deferred Stage 2/3 testing; follow QA_TEST_MATRIX.md before shipping.
+This guide describes operator-owned configuration and current release status. The linked Supabase migration chain is applied through `202611280013`; no EAS build or Play release was performed. Follow QA_TEST_MATRIX.md before shipping.
 
 ## Supabase
 
 1. Create a separate development Supabase project. Keep production isolated and back up any existing data.
 2. Copy .env.example to .env and set only EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Default OAuth redirect is gaadipulse://auth/callback. Restart Metro when public environment changes. Never paste secrets into chat.
 3. Install Supabase CLI and Docker if using local development. `supabase/config.toml` is included. Start locally, then apply all chronological migrations. `supabase db reset` is only for a disposable local database. For linked projects, review `supabase db push`; never reset production.
-4. Migrations are chronological and additive. The current local set includes foundation, records, collaboration, hardening, vehicle fuel profiles, collaboration/release updates, history indexes and rate limits through `202611280009_sensitive_operation_limits.sql`. The linked project was last checked read-only on 2026-11-28 and did not show migrations 005–009 as applied. Migration `202611050015_profile_icons.sql` was previously applied out of chronological order; inspect `npx supabase db push --dry-run --include-all` and reconcile each item with hosted history before any deployment. Never reset production or blindly mark a migration applied. The supplied `my docs/supabase/reference` is planning material, not an applied migration.
-5. Regenerate database types with `supabase gen types typescript --local` or your linked project. Current src/types/database.ts is manually maintained; reconcile generated types before binding the whole client.
-6. Execute the RLS matrix with real Auth/JWT/PostgREST clients. Embedded PostgreSQL fixture results do not prove hosted configuration or gateway behavior.
+4. Migrations are chronological and additive. On 2026-11-28, migrations `202611280005`–`202611280013` were applied to the linked project in order through `supabase db query --linked`; each SQL file and its migration-history row ran in one transaction. The official `db push` connection could not complete because the direct database hostname is IPv6-only from this environment. A `db push --dry-run --include-all`/migration-history check should be run before the next release. Earlier profile migrations 015 and 017 were applied out of order; never reset production or mark a migration applied without executing its SQL. The supplied `my docs/supabase/reference` is planning material, not an applied migration.
+5. A protected logical snapshot of the existing tables affected by this chain (`fuel_logs`, `expenses`, `supported_locales`) and their column/index metadata was saved outside the repository at `/tmp/gaadipulse-supabase-backup.fAfagj`. It is JSON containing private vehicle/financial data with owner-only file permissions; keep it in encrypted local storage or move it to the operator's encrypted backup store. This is a targeted data snapshot, not a full project backup or restore drill.
+6. Regenerate database types with `supabase gen types typescript --local` or your linked project. Current src/types/database.ts is manually maintained; reconcile generated types before binding the whole client.
+7. Execute the full RLS matrix with real Auth/JWT/PostgREST clients. The hosted smoke check covered one Owner and an outsider through the SQL function, but does not prove the full hosted gateway behavior.
 
 ## Database backups, recovery and monitoring
 

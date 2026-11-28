@@ -1,12 +1,15 @@
 # Start here
 
-The three implementation stages are complete in source. Use the [documentation index](README.md) to find the current references.
+Implementation work for stages 1–6 is recorded in source handoffs. Hosted
+deployment, Android device QA, store operations, and several advanced product
+ideas remain open. Use the [documentation index](README.md) for current
+references.
 
 ## First read
 
 1. [Product brief](GAADIPULSE_COMPREHENSIVE_PRODUCT_BRIEF.md) for current scope and availability caveats.
 2. [Project reference](../PROJECT_REFERENCE.md) and [decisions](DECISIONS.md) before implementation changes.
-3. [Latest stage handoff](STAGE_3_HANDOFF.md) for actual validation evidence and outstanding work.
+3. [Latest stage handoff](STAGE_6_HANDOFF.md) for actual validation evidence and outstanding work; see prior [Stage 5](STAGE_5_HANDOFF.md), [Stage 4](STAGE_4_HANDOFF.md), [Stage 3](STAGE_3_HANDOFF.md), [Stage 2](STAGE_2_HANDOFF.md), and [Stage 1](STAGE_1_HANDOFF.md) records for history.
 4. [Online-only plan](ONLINE_ONLY_PLAN.md) and [external setup/release](EXTERNAL_SETUP_AND_RELEASE.md) before connecting or releasing a real backend.
 
 ## Local development

@@ -1259,6 +1259,7 @@ export function RecordForm() {
             "meter-history",
             "meter-history-for-entry",
             "observations",
+            "insights-aggregate",
           ].includes(String(query.queryKey[2])),
         refetchType: "active",
       });

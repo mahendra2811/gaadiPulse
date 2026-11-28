@@ -27,8 +27,56 @@ it("applies every authoritative migration in order on PostgreSQL", async () => {
       .sort();
     expect(migrations.length).toBeGreaterThanOrEqual(4);
     for (const file of migrations) {
+      if (file === "202611280013_insights_aggregates.sql") {
+        await db.exec(`
+          insert into auth.users(id,email,email_confirmed_at) values
+            ('10000000-0000-4000-8000-000000000099','archived@example.com',now());
+          insert into public.vehicles(
+            id,created_by,nickname,category,subtype,energy_type,meter_mode,timezone
+          ) values (
+            '20000000-0000-4000-8000-000000000099',
+            '10000000-0000-4000-8000-000000000099',
+            'Archived test vehicle','four_wheeler','car','PETROL','KM','Asia/Kolkata'
+          );
+          alter table public.fuel_logs disable trigger user;
+          alter table public.expenses disable trigger user;
+          insert into public.fuel_logs(
+            id,vehicle_id,created_by,status,payload,client_operation_id,created_at,updated_at
+          ) values (
+            '50000000-0000-4000-8000-000000000099',
+            '20000000-0000-4000-8000-000000000099',
+            '10000000-0000-4000-8000-000000000099','ARCHIVED',
+            '{"event_at":"2026-11-01T12:00:00Z","amount_paise":1000,"quantity":1}'::jsonb,
+            '60000000-0000-4000-8000-000000000099',now(),now()
+          );
+          insert into public.expenses(
+            id,vehicle_id,created_by,status,payload,client_operation_id,created_at,updated_at
+          ) values (
+            '51000000-0000-4000-8000-000000000099',
+            '20000000-0000-4000-8000-000000000099',
+            '10000000-0000-4000-8000-000000000099','ARCHIVED',
+            '{"event_at":"2026-11-01T12:00:00Z","amount_paise":1000}'::jsonb,
+            '61000000-0000-4000-8000-000000000099',now(),now()
+          );
+          alter table public.fuel_logs enable trigger user;
+          alter table public.expenses enable trigger user;
+        `);
+      }
       await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
     }
+    expect(
+      (
+        await db.query<{
+          fuel_event_at: string | null;
+          expense_event_at: string | null;
+        }>(`
+          select f.event_at::text as fuel_event_at,e.event_at::text as expense_event_at
+          from public.fuel_logs f join public.expenses e on e.vehicle_id=f.vehicle_id
+          where f.id='50000000-0000-4000-8000-000000000099'
+            and e.id='51000000-0000-4000-8000-000000000099'
+        `)
+      ).rows,
+    ).toEqual([{ fuel_event_at: null, expense_event_at: null }]);
     const retired = await db.query<{
       read_access: boolean;
       submit_access: boolean;
@@ -197,6 +245,11 @@ it("applies every authoritative migration in order on PostgreSQL", async () => {
       total_paise: "3234",
     });
     expect(firstExpensePage.rows[0].page.rows).toHaveLength(1);
+    const ownerInsights = await db.query<{ total: string; count: string }>(
+      `select coalesce(sum(amount_minor::numeric),0)::text as total, coalesce(sum(record_count),0)::text as count from public.insights_aggregate($1::uuid,null,null,'day')`,
+      ["20000000-0000-4000-8000-000000000001"],
+    );
+    expect(ownerInsights.rows[0]).toEqual({ total: "3234", count: "2" });
     const nextExpensePage = await db.query<{
       page: {
         rows: { id: string; created_at: string }[];
@@ -249,6 +302,11 @@ it("applies every authoritative migration in order on PostgreSQL", async () => {
       count: 0,
       total_paise: "0",
     });
+    const outsiderInsights = await db.query<{ total: string; count: string }>(
+      `select coalesce(sum(amount_minor::numeric),0)::text as total, coalesce(sum(record_count),0)::text as count from public.insights_aggregate($1::uuid,null,null,'day')`,
+      ["20000000-0000-4000-8000-000000000001"],
+    );
+    expect(outsiderInsights.rows[0]).toEqual({ total: "0", count: "0" });
     await db.exec(`reset role;
       insert into public.audit_events(vehicle_id,actor_id,action)
       select '20000000-0000-4000-8000-000000000001',
@@ -307,6 +365,7 @@ it("applies the linked project's missing migrations after its recorded versions"
       arabic_direction: string | null;
       query_index_count: number;
       fuel_page_projects_needed_fields: boolean;
+      insights_aggregate: string | null;
     }>(`select
       to_regprocedure('public.record_author_name(text,uuid,uuid)')::text as record_author,
       to_regprocedure('public.recent_fuel_activity(uuid,integer)')::text as recent_fuel,
@@ -320,9 +379,11 @@ it("applies the linked project's missing migrations after its recorded versions"
         'fuel_vehicle_history_cursor','expense_vehicle_history_cursor',
         'meter_vehicle_type_status_observed','vehicle_members_user_active_vehicle',
         'grants_resolved_user_status','expense_items_expense_currency',
-        'maintenance_vehicle_expense','progress_vehicle_created_cursor'
+        'maintenance_vehicle_expense','progress_vehicle_created_cursor',
+        'fuel_vehicle_event_range_insights','expense_vehicle_event_range_insights'
       )) as query_index_count,
-      (select position('select f.id, f.vehicle_id, f.created_by, f.revision, f.status' in pg_get_functiondef('public.fuel_history_page(uuid,date,date,bigint,bigint,text,integer,integer)'::regprocedure)) > 0) as fuel_page_projects_needed_fields`);
+      (select position('select f.id, f.vehicle_id, f.created_by, f.revision, f.status' in pg_get_functiondef('public.fuel_history_page(uuid,date,date,bigint,bigint,text,integer,integer)'::regprocedure)) > 0) as fuel_page_projects_needed_fields,
+      to_regprocedure('public.insights_aggregate(uuid,date,date,text)')::text as insights_aggregate`);
     expect(result.rows[0]).toEqual({
       record_author: "record_author_name(text,uuid,uuid)",
       recent_fuel: "recent_fuel_activity(uuid,integer)",
@@ -334,8 +395,9 @@ it("applies the linked project's missing migrations after its recorded versions"
       archived_guard: 1,
       active_locale_count: 45,
       arabic_direction: "rtl",
-      query_index_count: 8,
+      query_index_count: 10,
       fuel_page_projects_needed_fields: true,
+      insights_aggregate: "insights_aggregate(uuid,date,date,text)",
     });
     const plan = await db.query<{ "QUERY PLAN": string }>(
       `explain (analyze, buffers, format text)

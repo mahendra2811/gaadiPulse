@@ -1,459 +1,557 @@
+import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Svg, Rect, Line } from "react-native-svg";
 import { useQueries } from "@tanstack/react-query";
-import { useState } from "react";
-import { Screen, Card, AppText, ErrorState } from "@/src/components/ui";
+import { useRouter } from "expo-router";
+import { Line, Rect, Svg } from "react-native-svg";
+import { AppText, Card, ErrorState, Screen } from "@/src/components/ui";
+import { ColorIcon, SectionHeading } from "@/src/components/ui/premium";
 import { PageSkeleton } from "@/src/components/ui/PageSkeleton";
-import { r, recordCopy } from "@/src/features/records/copy";
-import { t } from "@/src/lib/i18n";
 import { VehicleHeader } from "@/src/components/navigation/VehicleHeader";
 import { FilterChips } from "@/src/components/ui/FilterChips";
-import { useActiveVehicle } from "@/src/features/garage/hooks";
+import { useActiveVehicle, useVehicles } from "@/src/features/garage/hooks";
 import { useSession, useAccountId } from "@/src/features/auth/session";
-import { listRecords, readPermission } from "@/src/features/records/api";
+import { readPermission } from "@/src/features/records/api";
 import { usePermissions } from "@/src/features/records/hooks";
-import { observations } from "@/src/features/meters/api";
-import { useQuery } from "@/src/lib/query";
-import { measuredIntervals } from "@/src/utils/meter";
-import { fuelIntervals, type FuelPoint } from "@/src/utils/fuelEconomy";
-import { moneyIn } from "@/src/utils/money";
-import {
-  recordCurrency,
-  recordMinorAmount,
-} from "@/src/features/records/currency";
+import { formatDate, t } from "@/src/lib/i18n";
 import { useTheme } from "@/src/lib/theme";
-import { dateInZone } from "@/src/features/progress/schema";
+import { moneyIn } from "@/src/utils/money";
+import { r } from "@/src/features/records/copy";
 import {
-  bucketKey,
-  efficiencyAverage,
-  insightBuckets,
-  type InsightPeriod,
-} from "./insightPeriods";
+  aggregateAmounts,
+  analyticsBucketForRange,
+  boundsForRange,
+  compareValues,
+  localToday,
+  previousBounds,
+  sumMinorUnits,
+  type InsightAggregateRow,
+  type InsightRange,
+} from "./analytics";
+import { fetchInsightAggregate } from "./analyticsApi";
+import { InsightFilters } from "./InsightFilters";
 
-const kinds = ["fuel", "expenses"] as const;
-type Bar = {
-  label: string;
-  description: string;
-  value: number | null;
-  display: string;
-};
-function Chart({
-  bars,
+function ChartPreview({
+  title,
+  rows,
+  currency,
   color,
-  unit,
+  onOpen,
+  type,
 }: {
-  bars: Bar[];
+  title: string;
+  rows: InsightAggregateRow[];
+  currency: string;
   color: string;
-  unit: string;
+  onOpen: () => void;
+  type: "spend" | "category";
 }) {
   const theme = useTheme();
-  const [expanded, setExpanded] = useState(false);
-  const max = Math.max(0, ...bars.map((bar) => bar.value ?? 0));
-  const width = Math.max(280, bars.length * 58);
+  const totals = useMemo(() => {
+    const values = new Map<string, bigint>();
+    rows
+      .filter(
+        (row) =>
+          row.currency_code === currency &&
+          (type !== "category" || row.record_type === "expenses"),
+      )
+      .forEach((row) => {
+        const key =
+          type === "category" ? (row.category ?? "OTHER") : row.bucket;
+        values.set(key, (values.get(key) ?? 0n) + BigInt(row.amount_minor));
+      });
+    return [...values.entries()]
+      .map(([key, value]) => [key, sumMinorUnits([value.toString()])] as const)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-8);
+  }, [currency, rows, type]);
+  const max = Math.max(0, ...totals.map(([, value]) => value));
+  const chartWidth = Math.max(260, totals.length * 38);
   return (
-    <>
-      <AppText muted>{unit} · Scroll horizontally to see all bars</AppText>
-      <ScrollView
-        horizontal
-        nestedScrollEnabled
-        showsHorizontalScrollIndicator
-        accessibilityLabel={`${unit} chart.`}
-      >
-        <View style={{ width }}>
-          <Svg width={width} height={145}>
-            <Line x1="0" y1="120" x2={width} y2="120" stroke={theme.line} />
-            {bars.map(
-              (bar, i) =>
-                bar.value !== null && (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${t("insightsOpenDetails")}`}
+      onPress={onOpen}
+    >
+      <Card style={{ padding: 16, gap: 10 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <AppText large>{title}</AppText>
+          <Text style={{ color: theme.primary, fontSize: 20 }}>↗</Text>
+        </View>
+        {totals.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <Svg width={chartWidth} height={104} accessibilityLabel={title}>
+              <Line
+                x1="0"
+                y1="82"
+                x2={chartWidth}
+                y2="82"
+                stroke={theme.line}
+              />
+              {totals.map(([key, value], index) => {
+                const height = max > 0 ? Math.max(3, (value / max) * 62) : 3;
+                return (
                   <Rect
-                    key={i}
-                    x={i * 58 + 14}
-                    y={120 - (max ? (bar.value / max) * 100 : 0)}
-                    width="30"
-                    height={Math.max(2, max ? (bar.value / max) * 100 : 0)}
-                    rx="5"
+                    key={key}
+                    x={index * 38 + 8}
+                    y={82 - height}
+                    width="22"
+                    height={height}
+                    rx="7"
                     fill={color}
                   />
-                ),
-            )}
-          </Svg>
-          <View style={{ flexDirection: "row" }}>
-            {bars.map((bar, i) => (
-              <Text
-                key={i}
-                style={{
-                  width: 58,
-                  textAlign: "center",
-                  color: theme.muted,
-                  fontSize: 12,
-                }}
-              >
-                {bar.label}
-              </Text>
-            ))}
-          </View>
-        </View>
-      </ScrollView>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${expanded ? t("insightsChartHideDetails") : t("insightsChartShowDetails")}: ${unit}`}
-        accessibilityState={{ expanded }}
-        onPress={() => setExpanded((value) => !value)}
-        style={{ minHeight: 56, justifyContent: "center" }}
-      >
-        <Text style={{ color: theme.primary, fontWeight: "600" }}>
-          {expanded
-            ? t("insightsChartHideDetails")
-            : t("insightsChartShowDetails")}
+                );
+              })}
+            </Svg>
+          </ScrollView>
+        ) : (
+          <AppText muted>{t("reportNoRecords")}</AppText>
+        )}
+        <Text
+          style={{
+            color: theme.primary,
+            fontWeight: "700",
+            minHeight: 28,
+            textAlign: "right",
+          }}
+        >
+          {t("insightsOpenDetails")}
         </Text>
-      </Pressable>
-      {expanded &&
-        bars.map((bar, i) => (
-          <View
-            key={`${bar.label}-${i}`}
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              gap: 12,
-            }}
-            accessible
-            accessibilityLabel={`${bar.label}, ${bar.description}: ${bar.display}`}
-          >
-            <Text style={{ color: theme.ink, flex: 1 }}>
-              {bar.label} · {bar.description}
-            </Text>
-            <Text style={{ color: theme.ink }}>{bar.display}</Text>
-          </View>
-        ))}
-    </>
+      </Card>
+    </Pressable>
   );
 }
+
 export function Insights() {
-  const active = useActiveVehicle(),
-    vehicle = active.vehicle,
-    user = useAccountId(),
-    { development } = useSession(),
-    perms = usePermissions(vehicle?.id),
-    theme = useTheme();
-  const [period, setPeriod] = useState<InsightPeriod>("month");
-  const canRead = (kind: (typeof kinds)[number]) =>
-    perms.data?.["reports.read"] === true &&
-    perms.data?.[readPermission(kind)] === true;
-  const queries = useQueries({
-    queries: kinds.map((kind) => ({
-      queryKey: [user, vehicle?.id, "insights", kind],
-      enabled: !!user && !!vehicle && canRead(kind),
-      queryFn: () => listRecords(user!, vehicle!.id, kind, development),
+  const router = useRouter();
+  const active = useActiveVehicle();
+  const vehicles = useVehicles();
+  const vehicle = active.vehicle;
+  const user = useAccountId();
+  const { development } = useSession();
+  const theme = useTheme();
+  const [range, setRange] = useState<InsightRange>("month");
+  const [customBounds, setCustomBounds] = useState<{
+    start: string | null;
+    end: string | null;
+  } | null>(null);
+  const [vehicleId, setVehicleId] = useState<string | null>(null);
+  const selectedVehicle =
+    vehicles.data?.find((v) => v.id === vehicleId) ?? vehicle;
+  const selectedAccess = usePermissions(selectedVehicle?.id);
+  const allowedVehicle =
+    vehicles.data?.some((v) => v.id === selectedVehicle?.id) ?? false;
+  const today = selectedVehicle ? localToday(selectedVehicle.timezone) : "";
+  const bounds = boundsForRange(range, today, customBounds ?? undefined);
+  const before = previousBounds(bounds, today, range);
+  const canFuel =
+    selectedAccess.data?.["reports.read"] === true &&
+    selectedAccess.data?.[readPermission("fuel")] === true;
+  const canExpenses =
+    selectedAccess.data?.["reports.read"] === true &&
+    selectedAccess.data?.[readPermission("expenses")] === true;
+  const bucket = analyticsBucketForRange(range, customBounds ?? undefined);
+  const query = useQueries({
+    queries: [bounds, before].map((period, index) => ({
+      queryKey: [
+        user,
+        selectedVehicle?.id,
+        "insights-aggregate",
+        range,
+        period.start,
+        period.end,
+        bucket,
+        index,
+      ],
+      enabled:
+        !!user &&
+        !!selectedVehicle &&
+        allowedVehicle &&
+        selectedAccess.data?.["reports.read"] === true &&
+        (canFuel || canExpenses) &&
+        (index === 0 || range !== "all"),
+      staleTime: 2 * 60_000,
+      gcTime: 15 * 60_000,
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        fetchInsightAggregate({
+          user: user!,
+          vehicle: selectedVehicle!.id,
+          development,
+          start: period.start,
+          end: period.end,
+          bucket,
+          timeZone: selectedVehicle!.timezone,
+          signal,
+        }),
     })),
   });
-  const canMeasure =
-    perms.data?.["reports.read"] === true &&
-    perms.data?.["meters.read"] === true;
-  const meterQuery = useQuery({
-    queryKey: [user, vehicle?.id, "observations"],
-    enabled: !!user && !!vehicle && canMeasure,
-    queryFn: () => observations(user!, vehicle!.id, development),
-  });
-  const errors =
-    active.error ||
-    perms.error ||
-    queries.some((q, i) => canRead(kinds[i]) && q.error) ||
-    (canMeasure && meterQuery.error);
   const loading =
-    (!!user && active.isPending) ||
-    (!!user &&
-      !!vehicle &&
-      (perms.isPending ||
-        queries.some((q, i) => canRead(kinds[i]) && q.isPending) ||
-        (canMeasure && meterQuery.isPending)));
-  const hasSpendAccess = canRead("fuel") || canRead("expenses");
-  const canCalculateEfficiency = canRead("fuel") && canMeasure;
-  const readableTypes = [
-    canRead("fuel") ? r("fuel") : null,
-    canRead("expenses") ? r("expenses") : null,
-    canMeasure ? r("meters") : null,
-  ].filter((name) => name !== null);
-  const records = queries.flatMap((q, i) =>
-    canRead(kinds[i])
-      ? (q.data ?? [])
-          .filter((x) => x.status !== "ARCHIVED")
-          .map((x) => ({ ...x, kind: kinds[i] }))
-      : [],
+    active.isPending ||
+    vehicles.isPending ||
+    selectedAccess.isPending ||
+    query.some((q, index) => (index === 0 || range !== "all") && q.isPending);
+  const error =
+    active.error ||
+    vehicles.error ||
+    selectedAccess.error ||
+    query.find((q) => q.error)?.error;
+  const rawRows = query[0]?.data;
+  const rows = useMemo(() => rawRows ?? [], [rawRows]);
+  const previousRows = query[1]?.data ?? [];
+  const currency = selectedVehicle?.default_currency_code ?? "INR";
+  const availableCurrencies = [
+    ...new Set(rows.map((row) => row.currency_code)),
+  ].filter((code) => code !== currency);
+  const spend = aggregateAmounts(rows, currency);
+  const previousSpend = aggregateAmounts(previousRows, currency);
+  const change = compareValues(spend, previousSpend);
+  const fuelSpend = aggregateAmounts(
+    rows.filter((row) => row.record_type === "fuel"),
+    currency,
   );
-  const fuel = records.filter((x) => x.kind === "fuel");
-  const zone = vehicle?.timezone ?? "Asia/Kolkata";
-  const timestamp = (x: (typeof records)[number]) =>
-    String(x.payload.event_at ?? x.created_at);
-  const intervals = canCalculateEfficiency
-    ? fuelIntervals(
-        fuel.map((x) => ({ id: x.id, ...x.payload }) as FuelPoint),
-        meterQuery.data ?? [],
-      )
-    : [];
-  const measured = canMeasure
-    ? measuredIntervals(meterQuery.data ?? [])
-        .filter((x) => !x.anomaly)
-        .sort((a, b) => a.to.localeCompare(b.to))
-    : [];
-  const today = dateInZone(new Date(), zone);
-  const dates = [
-    ...records.map(timestamp),
-    ...intervals.map((x) => x.to),
-    ...measured.map((x) => x.to),
-  ].map((x) => dateInZone(new Date(x), zone));
-  const buckets = insightBuckets(period, today, dates);
-  const keys = new Set(buckets.map((x) => x.key));
-  const inPeriod = (date: string) => keys.has(bucketKey(date, zone, period));
-  const selected = records.filter((x) => inPeriod(timestamp(x)));
-  const currency = vehicle?.default_currency_code ?? "INR";
-  const selectedSpend = selected.filter(
-    (x) => recordCurrency(x.payload) === currency,
+  const expenseSpend = aggregateAmounts(
+    rows.filter((row) => row.record_type === "expenses"),
+    currency,
   );
-  const selectedIntervals = intervals.filter((x) => inPeriod(x.to));
-  const selectedMeasured = measured.filter((x) => inPeriod(x.to));
-  const total = selectedSpend.reduce(
-    (sum, x) => sum + recordMinorAmount(x.payload),
+  const fuelQuantityByUnit = useMemo(() => {
+    const result = new Map<string, number>();
+    for (const row of rows) {
+      if (row.record_type === "fuel" && row.quantity_unit) {
+        result.set(
+          row.quantity_unit,
+          (result.get(row.quantity_unit) ?? 0) + Number(row.quantity ?? 0),
+        );
+      }
+    }
+    return [...result.entries()];
+  }, [rows]);
+  const updatedAt = query[0]?.dataUpdatedAt;
+  const currentCount = rows.reduce((sum, row) => sum + row.record_count, 0);
+  const previousCount = previousRows.reduce(
+    (sum, row) => sum + row.record_count,
     0,
   );
-  const spendBars = buckets.map((b) => {
-    const value = selected
-      .filter(
-        (x) =>
-          bucketKey(timestamp(x), zone, period) === b.key &&
-          recordCurrency(x.payload) === currency,
-      )
-      .reduce((sum, x) => sum + recordMinorAmount(x.payload), 0);
-    return { ...b, value, display: moneyIn(value, currency) };
-  });
-  const categories = [
-    ...new Set(
-      selectedSpend
-        .filter((x) => x.kind === "expenses")
-        .map((x) => String(x.payload.category ?? "OTHER")),
-    ),
-  ]
-    .map((name) => ({
-      name,
-      value: selected
-        .filter(
-          (x) =>
-            x.kind === "expenses" &&
-            String(x.payload.category ?? "OTHER") === name,
-        )
-        .reduce((sum, x) => sum + recordMinorAmount(x.payload), 0),
-    }))
-    .sort((a, b) => b.value - a.value);
-  const metrics = [
-    ...new Set(
-      selectedIntervals
-        .flatMap((x) => [
-          x.kmPerUnit !== null ? `distance|${x.unit}` : null,
-          x.unitsPerHour !== null ? `hours|${x.unit}` : null,
-        ])
-        .filter((x): x is string => x !== null),
-    ),
-  ];
+  const smartInsight =
+    range !== "all" &&
+    availableCurrencies.length === 0 &&
+    currentCount >= 3 &&
+    previousCount >= 3 &&
+    change.percentage !== null &&
+    Math.abs(change.percentage) >= 5
+      ? change
+      : null;
   return (
     <Screen
       title={t("insightsTitle")}
       compact
-      loading={loading}
-      onRefresh={() => {
+      loading={query.some((q) => q.isFetching && !q.data)}
+      onRefresh={() =>
         void Promise.all([
           active.refetch(),
-          perms.refetch(),
-          ...queries
-            .filter((_, index) => canRead(kinds[index]))
-            .map((query) => query.refetch()),
-          ...(canMeasure ? [meterQuery.refetch()] : []),
-        ]);
-      }}
+          vehicles.refetch(),
+          selectedAccess.refetch(),
+          ...query.map((q) => q.refetch()),
+        ])
+      }
       refreshing={
-        active.isRefetching ||
-        perms.isRefetching ||
-        queries.some((query) => query.isRefetching) ||
-        (canMeasure && meterQuery.isRefetching)
+        query.some((q) => q.isRefetching) || selectedAccess.isRefetching
       }
     >
-      {!!vehicle && <VehicleHeader />}
-      {!!vehicle && (
+      <VehicleHeader vehicleId={selectedVehicle?.id} />
+      {vehicles.data && vehicles.data.length > 1 ? (
+        <>
+          <SectionHeading title={t("insightsVehicle")} />
+          <FilterChips
+            items={vehicles.data.map((item) => ({
+              id: item.id,
+              label: item.nickname || item.model || t("reportSelectedVehicle"),
+            }))}
+            value={selectedVehicle?.id ?? ""}
+            onChange={setVehicleId}
+          />
+        </>
+      ) : null}
+      {selectedVehicle ? (
         <AppText muted>
-          {vehicle.nickname ?? t("reportSelectedVehicle")} ·{" "}
-          {t("reportExploreData")}
+          {selectedVehicle.nickname ||
+            selectedVehicle.model ||
+            t("reportSelectedVehicle")}
         </AppText>
-      )}
-      {!!vehicle && (
-        <FilterChips
-          items={[
-            { id: "week", label: t("reportThisWeek") },
-            { id: "month", label: t("reportThisMonth") },
-            { id: "year", label: t("reportThisYear") },
-            { id: "all", label: t("reportAllTime") },
-          ]}
-          value={period}
-          onChange={(value) => setPeriod(value as InsightPeriod)}
-        />
-      )}
-      {errors ? (
+      ) : null}
+      {error ? (
         <ErrorState
           message={t("insightsLoadError")}
-          retry={() => {
-            if (active.error) void active.refetch();
-            if (vehicle) void perms.refetch();
+          retry={() =>
             void Promise.all([
-              ...queries
-                .filter((_, i) => canRead(kinds[i]))
-                .map((q) => q.refetch()),
-              ...(canMeasure ? [meterQuery.refetch()] : []),
-            ]);
-          }}
+              active.refetch(),
+              vehicles.refetch(),
+              selectedAccess.refetch(),
+              ...query.map((q) => q.refetch()),
+            ])
+          }
         />
       ) : loading ? (
         <PageSkeleton shape="dashboard" />
-      ) : !vehicle ? (
+      ) : !selectedVehicle ? (
         <AppText muted>{r("noVehicle")}</AppText>
-      ) : !perms.data?.["reports.read"] ? (
+      ) : selectedAccess.data?.["reports.read"] !== true ? (
         <AppText muted>{t("insightsNoReportAccess")}</AppText>
+      ) : !canFuel && !canExpenses ? (
+        <AppText muted>{t("insightsNoRecordsAccess")}</AppText>
       ) : (
         <>
-          <AppText muted>
-            {t("insightsScope")}{" "}
-            {readableTypes.length ? readableTypes.join(", ") : "—"}.
-          </AppText>
-          {(hasSpendAccess || canCalculateEfficiency) && (
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-              {hasSpendAccess && (
-                <Card style={{ flexBasis: "45%", flexGrow: 1, padding: 14 }}>
-                  <AppText muted>{t("reportTotalSpend")}</AppText>
-                  <AppText large>{moneyIn(total, currency)}</AppText>
-                </Card>
-              )}
-              {canCalculateEfficiency && (
-                <Card style={{ flexBasis: "45%", flexGrow: 1, padding: 14 }}>
-                  <AppText muted>{t("reportCompletedFuelIntervals")}</AppText>
-                  <AppText large>
-                    {String(
-                      selectedIntervals.filter(
-                        (x) => x.kmPerUnit !== null || x.unitsPerHour !== null,
-                      ).length,
-                    )}
+          <InsightFilters
+            value={range}
+            customBounds={customBounds}
+            latestDate={today}
+            onChange={(next, dates) => {
+              setRange(next);
+              setCustomBounds(dates ?? null);
+            }}
+          />
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            <Card style={{ flex: 1, padding: 14, gap: 6 }}>
+              <ColorIcon name="wallet-outline" tone="amber" size={18} />
+              <AppText muted>{t("reportTotalSpend")}</AppText>
+              <AppText large>{moneyIn(spend, currency)}</AppText>
+              <Text
+                style={{
+                  color:
+                    change.direction === "up"
+                      ? "#B56A10"
+                      : change.direction === "down"
+                        ? "#168568"
+                        : theme.muted,
+                  fontSize: 13,
+                  fontWeight: "600",
+                }}
+              >
+                {range === "all" || change.percentage === null
+                  ? t("insightsNoPreviousComparison")
+                  : `${change.percentage > 0 ? "+" : ""}${change.percentage.toFixed(1)}% ${t("insightsVsPrevious")}`}
+              </Text>
+            </Card>
+            <Card style={{ flex: 1, padding: 14, gap: 6 }}>
+              <ColorIcon name="speedometer-outline" tone="blue" size={18} />
+              <AppText muted>{t("insightsFuelDistance")}</AppText>
+              {fuelQuantityByUnit.length ? (
+                fuelQuantityByUnit.map(([unit, amount]) => (
+                  <AppText key={unit} large>
+                    {amount.toLocaleString(undefined, {
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    {unit}
                   </AppText>
-                </Card>
+                ))
+              ) : (
+                <AppText large>—</AppText>
               )}
-            </View>
+            </Card>
+          </View>
+          {availableCurrencies.length ? (
+            <AppText muted>
+              {t("insightsOtherCurrencies").replace(
+                "{currencies}",
+                availableCurrencies.join(", "),
+              )}
+            </AppText>
+          ) : null}
+          {(canFuel || canExpenses) && (
+            <Card
+              style={{
+                padding: 14,
+                flexDirection: "row",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <AppText muted>{t("insightsFuelSpend")}</AppText>
+                <AppText large>
+                  {canFuel ? moneyIn(fuelSpend, currency) : "—"}
+                </AppText>
+              </View>
+              <View style={{ flex: 1 }}>
+                <AppText muted>{t("insightsExpenseSpend")}</AppText>
+                <AppText large>
+                  {canExpenses ? moneyIn(expenseSpend, currency) : "—"}
+                </AppText>
+              </View>
+            </Card>
           )}
-          <Card>
-            <AppText large>{t("reportRecordedSpend")}</AppText>
-            {!hasSpendAccess ? (
-              <AppText muted>{t("insightsNoRecordsAccess")}</AppText>
-            ) : selected.length && spendBars.length ? (
-              <Chart
-                bars={spendBars}
-                color={theme.primary}
-                unit={`${[canRead("fuel") ? r("fuel") : null, canRead("expenses") ? r("expenses") : null].filter(Boolean).join(" + ")} · ${currency}`}
-              />
-            ) : (
-              <AppText muted>{t("reportNoRecords")}</AppText>
+          <SectionHeading title={t("insightsChartPreviews")} />
+          <ChartPreview
+            title={t("reportRecordedSpend")}
+            rows={rows.filter(
+              (row) =>
+                row.record_type === "fuel" || row.record_type === "expenses",
             )}
-          </Card>
-          <Card>
-            <AppText large>{t("reportExpenseCategories")}</AppText>
-            {!canRead("expenses") ? (
-              <AppText muted>{t("insightsNoExpenseAccess")}</AppText>
-            ) : categories.length ? (
-              <Chart
-                bars={categories.map((x, i) => ({
-                  label: String(i + 1),
-                  description: r(x.name as keyof typeof recordCopy) ?? x.name,
-                  value: x.value,
-                  display: moneyIn(x.value, currency),
-                }))}
-                color="#F0A648"
-                unit={t("insightsExpensesUnit").replace("{currency}", currency)}
-              />
-            ) : (
-              <AppText muted>{t("reportNoExpenses")}</AppText>
-            )}
-          </Card>
-          <Card>
-            <AppText large>{t("reportFuelEfficiency")}</AppText>
-            <AppText muted>{t("insightsFullToFullHelp")}</AppText>
-            {!canRead("fuel") ? (
-              <AppText muted>{t("insightsNoFuelAccess")}</AppText>
-            ) : !canMeasure ? (
-              <AppText muted>{t("insightsNoMeterAccess")}</AppText>
-            ) : metrics.length ? (
-              metrics.map((metric) => {
-                const [type, unit] = metric.split("|");
-                const mode = type as "distance" | "hours";
-                const rows = selectedIntervals.filter((x) => x.unit === unit);
-                const average = efficiencyAverage(rows, mode);
-                const unitLabel =
-                  mode === "distance"
-                    ? t("insightsDistancePerUnit").replace("{unit}", unit)
-                    : t("insightsUnitsPerHour").replace("{unit}", unit);
-                return (
-                  <View key={metric} style={{ gap: 12 }}>
-                    <AppText large>
-                      {t("insightsAverage")
-                        .replace("{value}", average?.toFixed(2) ?? "—")
-                        .replace("{unit}", unitLabel)}
-                    </AppText>
-                    <Chart
-                      color="#22A783"
-                      unit={unitLabel}
-                      bars={buckets.map((b) => {
-                        const value = efficiencyAverage(
-                          rows.filter(
-                            (x) => bucketKey(x.to, zone, period) === b.key,
-                          ),
-                          mode,
-                        );
-                        return {
-                          ...b,
-                          value,
-                          display:
-                            value === null
-                              ? t("reportNoInterval")
-                              : `${value.toFixed(2)} ${unitLabel}`,
-                        };
-                      })}
-                    />
-                  </View>
-                );
+            currency={currency}
+            color={theme.primary}
+            type="spend"
+            onOpen={() =>
+              router.push({
+                pathname: "/insights/chart/[metric]",
+                params: {
+                  metric: "spend",
+                  vehicleId: selectedVehicle.id,
+                  range,
+                  customStart: customBounds?.start ?? "",
+                  customEnd: customBounds?.end ?? "",
+                },
               })
-            ) : (
-              <AppText muted>{t("insightsNoQualifyingIntervals")}</AppText>
-            )}
-          </Card>
-          <Card>
-            <AppText large>{t("reportMeasuredDistance")}</AppText>
-            <AppText muted>{t("insightsMeasuredHelp")}</AppText>
-            {!canMeasure ? (
-              <AppText muted>{t("insightsNoMeterAccess")}</AppText>
-            ) : selectedMeasured.length ? (
-              (["KM", "HOURS"] as const).map((type) => {
-                const rows = selectedMeasured.filter((x) => x.type === type);
-                return rows.length ? (
-                  <Chart
-                    key={type}
-                    color="#7774D6"
-                    unit={t("insightsMeasuredUnit").replace("{type}", type)}
-                    bars={rows.map((x, i) => ({
-                      label: String(i + 1),
-                      description: `${dateInZone(new Date(x.from), zone)} to ${dateInZone(new Date(x.to), zone)}`,
-                      value: x.delta,
-                      display: `${x.delta} ${x.type}`,
-                    }))}
-                  />
-                ) : null;
-              })
-            ) : (
+            }
+          />
+          {canExpenses ? (
+            <ChartPreview
+              title={t("reportExpenseCategories")}
+              rows={rows.filter((row) => row.record_type === "expenses")}
+              currency={currency}
+              color="#F0A648"
+              type="category"
+              onOpen={() =>
+                router.push({
+                  pathname: "/insights/chart/[metric]",
+                  params: {
+                    metric: "categories",
+                    vehicleId: selectedVehicle.id,
+                    range,
+                    customStart: customBounds?.start ?? "",
+                    customEnd: customBounds?.end ?? "",
+                  },
+                })
+              }
+            />
+          ) : null}
+          {smartInsight ? (
+            <Card
+              style={{
+                padding: 14,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 12,
+              }}
+            >
+              <ColorIcon
+                name={
+                  smartInsight.direction === "up"
+                    ? "trending-up-outline"
+                    : "trending-down-outline"
+                }
+                tone={smartInsight.direction === "up" ? "amber" : "mint"}
+                size={19}
+              />
               <AppText muted>
-                No measured intervals completed in this period.
+                {(smartInsight.direction === "up"
+                  ? t("insightsSpendingUp")
+                  : t("insightsSpendingDown")
+                ).replace(
+                  "{percent}",
+                  Math.abs(smartInsight.percentage!).toFixed(1),
+                )}
               </AppText>
-            )}
+            </Card>
+          ) : null}
+          <SectionHeading title={t("insightsDetailedSections")} />
+          <Card style={{ padding: 4 }}>
+            {[
+              {
+                id: "fuel",
+                label: t("insightsFuelCharging"),
+                icon: "flash-outline",
+                show: canFuel,
+              },
+              {
+                id: "expenses",
+                label: t("reportExpenseCategories"),
+                icon: "pie-chart-outline",
+                show: canExpenses,
+              },
+            ]
+              .filter((item) => item.show)
+              .map((item) => (
+                <Pressable
+                  key={item.id}
+                  accessibilityRole="button"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/insights/section/[section]",
+                      params: {
+                        section: item.id,
+                        vehicleId: selectedVehicle.id,
+                        range,
+                        customStart: customBounds?.start ?? "",
+                        customEnd: customBounds?.end ?? "",
+                      },
+                    })
+                  }
+                  style={{
+                    minHeight: 60,
+                    paddingHorizontal: 12,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 12,
+                    borderBottomColor: theme.line,
+                    borderBottomWidth: 1,
+                  }}
+                >
+                  <ColorIcon name={item.icon as never} tone="mint" size={18} />
+                  <Text style={{ flex: 1, color: theme.ink, fontSize: 16 }}>
+                    {item.label}
+                  </Text>
+                  <Text style={{ color: theme.muted, fontSize: 20 }}>›</Text>
+                </Pressable>
+              ))}
           </Card>
+          <Card style={{ padding: 14, gap: 4 }}>
+            <AppText muted>
+              {t("insightsRangeSummary").replace(
+                "{range}",
+                range === "custom"
+                  ? `${customBounds?.start ?? ""} – ${customBounds?.end ?? ""}`
+                  : t(
+                      (
+                        {
+                          today: "insightsToday",
+                          yesterday: "insightsYesterday",
+                          last7: "insightsLast7",
+                          last30: "insightsLast30",
+                          week: "reportThisWeek",
+                          lastWeek: "insightsLastWeek",
+                          month: "reportThisMonth",
+                          lastMonth: "insightsLastMonth",
+                          quarter: "insightsThisQuarter",
+                          last3Months: "insightsLast3Months",
+                          last6Months: "insightsLast6Months",
+                          year: "reportThisYear",
+                          lastYear: "insightsLastYear",
+                          all: "reportAllTime",
+                          custom: "insightsCustomRange",
+                        } as const
+                      )[range] as never,
+                    ),
+              )}
+            </AppText>
+            <AppText muted>{t("insightsStoredPeriodNote")}</AppText>
+          </Card>
+          {updatedAt ? (
+            <AppText muted>
+              {t("insightsLastUpdated").replace(
+                "{time}",
+                formatDate(
+                  new Date(updatedAt),
+                  { hour: "2-digit", minute: "2-digit" },
+                  selectedVehicle.timezone,
+                ),
+              )}
+            </AppText>
+          ) : null}
         </>
       )}
     </Screen>

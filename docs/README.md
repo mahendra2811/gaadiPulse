@@ -6,7 +6,8 @@ Use this page to find the current reference. The product brief describes intende
 
 - [Comprehensive product brief](GAADIPULSE_COMPREHENSIVE_PRODUCT_BRIEF.md) — product, feature availability and safe public claims.
 - [Project reference](../PROJECT_REFERENCE.md) — core product/security contract and implementation conventions.
-- [Stage 3 handoff](STAGE_3_HANDOFF.md) — latest implementation notes, commands, outcomes and open work.
+- [Stage 6 handoff](STAGE_6_HANDOFF.md) — Insights/Reports implementation, validation evidence and remaining rollout work.
+- [Stage 5 handoff](STAGE_5_HANDOFF.md) — prior implementation notes and open work.
 - [Online-only plan](ONLINE_ONLY_PLAN.md) — current data behavior and hosted-backend verification gate.
 - [Decisions](DECISIONS.md) — decisions and superseding product corrections.
 
@@ -28,7 +29,7 @@ Use this page to find the current reference. The product brief describes intende
 
 - [QA status and release gates](QA_TEST_MATRIX.md) and [feature acceptance scenarios](FEATURE_ACCEPTANCE_MATRIX.md).
 - [Feedback triage](FEEDBACK_TRIAGE.md), [known issues](KNOWN_ISSUES.md), [public roadmap draft](PUBLIC_ROADMAP.md), and [Stage 4 handoff](STAGE_4_HANDOFF.md).
-- [Stage 1 handoff](STAGE_1_HANDOFF.md), [Stage 2 handoff](STAGE_2_HANDOFF.md), [Stage 3 handoff](STAGE_3_HANDOFF.md), and [handoff template](STAGE_HANDOFF_TEMPLATE.md).
+- [Stage 1 handoff](STAGE_1_HANDOFF.md), [Stage 2 handoff](STAGE_2_HANDOFF.md), [Stage 3 handoff](STAGE_3_HANDOFF.md), [Stage 4 handoff](STAGE_4_HANDOFF.md), [Stage 5 handoff](STAGE_5_HANDOFF.md), [Stage 6 handoff](STAGE_6_HANDOFF.md), and [handoff template](STAGE_HANDOFF_TEMPLATE.md).
 - [Plan index](plan/README.md) distinguishes completed implementation notes from open proposals. Check the latest handoff before acting on any plan.
 - [Focused first-release plan](FOCUSED_RELEASE_PLAN.md) is a historical snapshot of the temporary November rollout; the product brief and latest handoff supersede its feature-availability table.
 - [Social launch plan](GAADIPULSE_SOCIAL_LAUNCH_PLAN.md) is marketing working material, not a statement of live availability.

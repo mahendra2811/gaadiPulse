@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed Insights detail screens hanging on All time, unsupported metrics, and
+  unavailable permissions because disabled TanStack Query requests were treated
+  as active loading work.
 - Added a skippable first-run introduction with per-vehicle Owner/Pilot guidance,
   inline first-vehicle setup progress and personalized empty-dashboard tips.
 - Added vehicle-time-zone weekly/monthly Owner summaries backed by bounded

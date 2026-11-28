@@ -27,6 +27,8 @@ export function FilterChips({
           onPress={() => onChange(item.id)}
           style={({ pressed }) => ({
             minHeight: 56,
+            alignItems: "center",
+            justifyContent: "center",
             paddingHorizontal: 14,
             paddingVertical: 12,
             borderRadius: 14,
@@ -40,6 +42,8 @@ export function FilterChips({
             style={{
               color: value === item.id ? c.background : c.ink,
               fontSize: 13,
+              lineHeight: 19,
+              textAlignVertical: "center",
               fontWeight: "600",
             }}
           >

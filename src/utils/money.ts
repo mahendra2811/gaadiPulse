@@ -1,6 +1,7 @@
 import { domainCopy as c } from "@/src/lib/domainCopy";
 import { getLocale } from "@/src/lib/i18n";
 import {
+  currencies,
   parseMinorUnits,
   type CurrencyCode,
   minorUnitsDecimal,
@@ -28,6 +29,36 @@ export function moneyIn(
   locale: string = getLocale(),
 ) {
   return formatMinorUnits(value, currency, locale);
+}
+
+/** Whole-unit, compact money display for dense Insights cards and charts. */
+export function insightMoneyIn(
+  value: number,
+  currency: CurrencyCode = "INR",
+  locale: string = getLocale(),
+) {
+  if (!Number.isFinite(value) || !Number.isSafeInteger(Math.trunc(value)))
+    throw new Error(c.amount);
+  const decimals = currencies[currency].decimals;
+  const factor = 10n ** BigInt(decimals);
+  const minor = BigInt(Math.trunc(value));
+  const major = minor / factor;
+  const abs = major < 0n ? -major : major;
+  const divisor =
+    currency === "INR" && abs >= 10_000_000n
+      ? 10_000_000n
+      : currency === "INR" && abs >= 100_000n
+        ? 100_000n
+        : 1n;
+  const number = Number(major / divisor);
+  const compact =
+    divisor === 10_000_000n ? " Cr" : divisor === 100_000n ? " L" : "";
+  const formatted = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(number);
+  return `${formatted}${compact}`;
 }
 
 export function parseMoney(value: string, currency: CurrencyCode = "INR") {

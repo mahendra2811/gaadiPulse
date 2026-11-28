@@ -220,11 +220,13 @@ it("applies every authoritative migration in order on PostgreSQL", async () => {
         ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','OWNER',true,'10000000-0000-4000-8000-000000000001'),
         ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','PILOT',false,'10000000-0000-4000-8000-000000000001');
       insert into public.vehicle_settings(vehicle_id,pilot_permissions)
-      values ('20000000-0000-4000-8000-000000000001','{"expenses.read":true}'::jsonb);
+      values ('20000000-0000-4000-8000-000000000001','{"expenses.read":true,"reports.read":true}'::jsonb);
       insert into public.expenses(id,vehicle_id,created_by,payload,client_operation_id,created_at,updated_at)
       values
         ('50000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',jsonb_build_object('event_at',now(),'amount_paise',1234,'title','Brake repair','notes','Front axle','category','REPAIR','station_name','Garage A','payment_method','CASH'),'60000000-0000-4000-8000-000000000001',now(),now()),
         ('50000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',jsonb_build_object('event_at',now()-interval '3 days','amount_paise',2000,'title','Old repair','notes','','category','REPAIR','station_name','Garage B','payment_method','CASH'),'60000000-0000-4000-8000-000000000002',now()-interval '3 days',now()-interval '3 days');
+      insert into public.documents(id,vehicle_id,created_by,payload,client_operation_id,created_at,updated_at)
+      values ('52000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',jsonb_build_object('title','Insurance','due_at',now()+interval '7 days'),'62000000-0000-4000-8000-000000000001',now(),now());
       insert into auth.users(id,email,email_confirmed_at)
       values ('10000000-0000-4000-8000-000000000003','outsider@example.com',now());
       select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
@@ -250,6 +252,35 @@ it("applies every authoritative migration in order on PostgreSQL", async () => {
       ["20000000-0000-4000-8000-000000000001"],
     );
     expect(ownerInsights.rows[0]).toEqual({ total: "3234", count: "2" });
+    const scopedOwnerInsights = await db.query<{
+      total: string;
+      count: string;
+    }>(
+      `select coalesce(sum(amount_minor::numeric),0)::text as total, coalesce(sum(record_count),0)::text as count from public.insights_aggregate_scoped($1::uuid[],null,null,'month',null,null,null)`,
+      [["20000000-0000-4000-8000-000000000001"]],
+    );
+    expect(scopedOwnerInsights.rows[0]).toEqual({ total: "3234", count: "2" });
+    const creatorFiltered = await db.query<{ total: string; count: string }>(
+      `select coalesce(sum(amount_minor::numeric),0)::text as total, coalesce(sum(record_count),0)::text as count from public.insights_aggregate_scoped($1::uuid[],null,null,'month',$2::uuid,'expenses','REPAIR')`,
+      [
+        ["20000000-0000-4000-8000-000000000001"],
+        "10000000-0000-4000-8000-000000000001",
+      ],
+    );
+    expect(creatorFiltered.rows[0]).toEqual({ total: "3234", count: "2" });
+    const documentSummary = await db.query<{
+      total_count: string;
+      upcoming_count: string;
+      overdue_count: string;
+    }>(
+      `select total_count::text,upcoming_count::text,overdue_count::text from public.insights_document_summary($1::uuid[])`,
+      [["20000000-0000-4000-8000-000000000001"]],
+    );
+    expect(documentSummary.rows[0]).toEqual({
+      total_count: "1",
+      upcoming_count: "1",
+      overdue_count: "0",
+    });
     const nextExpensePage = await db.query<{
       page: {
         rows: { id: string; created_at: string }[];
@@ -288,6 +319,20 @@ it("applies every authoritative migration in order on PostgreSQL", async () => {
       count: 1,
       total_paise: "1234",
     });
+    const pilotInsights = await db.query<{ total: string; count: string }>(
+      `select coalesce(sum(amount_minor::numeric),0)::text as total, coalesce(sum(record_count),0)::text as count from public.insights_aggregate_scoped($1::uuid[],null,null,'month',null,'expenses',null)`,
+      [["20000000-0000-4000-8000-000000000001"]],
+    );
+    expect(pilotInsights.rows[0]).toEqual({ total: "0", count: "0" });
+    await expect(
+      db.query(
+        `select * from public.insights_aggregate_scoped($1::uuid[],null,null,'month',$2::uuid,'expenses',null)`,
+        [
+          ["20000000-0000-4000-8000-000000000001"],
+          "10000000-0000-4000-8000-000000000001",
+        ],
+      ),
+    ).rejects.toThrow("OWNER_REQUIRED");
     await db.exec(
       `select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',false)`,
     );
@@ -366,6 +411,9 @@ it("applies the linked project's missing migrations after its recorded versions"
       query_index_count: number;
       fuel_page_projects_needed_fields: boolean;
       insights_aggregate: string | null;
+      insights_aggregate_scoped: string | null;
+      insights_creators: string | null;
+      insights_document_summary: string | null;
     }>(`select
       to_regprocedure('public.record_author_name(text,uuid,uuid)')::text as record_author,
       to_regprocedure('public.recent_fuel_activity(uuid,integer)')::text as recent_fuel,
@@ -381,9 +429,14 @@ it("applies the linked project's missing migrations after its recorded versions"
         'grants_resolved_user_status','expense_items_expense_currency',
         'maintenance_vehicle_expense','progress_vehicle_created_cursor',
         'fuel_vehicle_event_range_insights','expense_vehicle_event_range_insights'
+        ,'fuel_vehicle_creator_event_insights','expense_vehicle_creator_event_insights',
+        'expense_vehicle_category_event_insights','document_vehicle_status_insights'
       )) as query_index_count,
       (select position('select f.id, f.vehicle_id, f.created_by, f.revision, f.status' in pg_get_functiondef('public.fuel_history_page(uuid,date,date,bigint,bigint,text,integer,integer)'::regprocedure)) > 0) as fuel_page_projects_needed_fields,
-      to_regprocedure('public.insights_aggregate(uuid,date,date,text)')::text as insights_aggregate`);
+      to_regprocedure('public.insights_aggregate(uuid,date,date,text)')::text as insights_aggregate,
+      to_regprocedure('public.insights_aggregate_scoped(uuid[],date,date,text,uuid,text,text)')::text as insights_aggregate_scoped,
+      to_regprocedure('public.insights_creators(uuid[])')::text as insights_creators,
+      to_regprocedure('public.insights_document_summary(uuid[])')::text as insights_document_summary`);
     expect(result.rows[0]).toEqual({
       record_author: "record_author_name(text,uuid,uuid)",
       recent_fuel: "recent_fuel_activity(uuid,integer)",
@@ -395,9 +448,13 @@ it("applies the linked project's missing migrations after its recorded versions"
       archived_guard: 1,
       active_locale_count: 45,
       arabic_direction: "rtl",
-      query_index_count: 10,
+      query_index_count: 14,
       fuel_page_projects_needed_fields: true,
       insights_aggregate: "insights_aggregate(uuid,date,date,text)",
+      insights_aggregate_scoped:
+        "insights_aggregate_scoped(uuid[],date,date,text,uuid,text,text)",
+      insights_creators: "insights_creators(uuid[])",
+      insights_document_summary: "insights_document_summary(uuid[])",
     });
     const plan = await db.query<{ "QUERY PLAN": string }>(
       `explain (analyze, buffers, format text)

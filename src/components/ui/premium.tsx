@@ -154,10 +154,12 @@ export function SectionHeading({
   title,
   action,
   onAction,
+  small = false,
 }: {
   title: string;
   action?: string;
   onAction?: () => void;
+  small?: boolean;
 }) {
   const colors = useTheme();
   return (
@@ -174,8 +176,8 @@ export function SectionHeading({
           accessibilityRole="header"
           style={{
             color: colors.ink,
-            fontSize: 20,
-            lineHeight: 27,
+            fontSize: small ? 18 : 20,
+            lineHeight: small ? 25 : 27,
             fontWeight: "700",
             flexShrink: 1,
           }}

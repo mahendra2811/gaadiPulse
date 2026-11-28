@@ -18,11 +18,12 @@ const config: ExpoConfig = {
   },
   scheme: "gaadipulse",
   version: "1.0.8",
-  orientation: "portrait",
+  orientation: "default",
   userInterfaceStyle: "automatic",
   icon: "./assets/brand/generated/app-icon.png",
   web: { favicon: "./assets/brand/generated/favicon.png" },
   android: {
+    versionCode: 37,
     playStoreUrl:
       "https://play.google.com/store/apps/details?id=com.pooniya.gaadipulse",
     softwareKeyboardLayoutMode: "resize",

@@ -50,13 +50,60 @@ The migration suite uses PGlite and includes archived immutable rows. Hosted smo
 ## Still open
 
 - Mileage/efficiency and meter-usage sections remain hidden. The aggregate RPC does not yet reproduce the app's complete full-to-full fuel interval algorithm over large history safely.
-- Multi-vehicle comparisons, Owner/Pilot record-creator filters, maintenance/document insights, advanced fuel-price trends, chart-level CSV/PDF/Share, pinch-to-zoom and landscape mode are not implemented.
+- Resolved in the 2026-11-29 follow-up: spending comparison across accessible vehicles, Owner-only creator filters, maintenance expense and document expiry insights, unit-compatible fuel-price trends, chart CSV/native sharing, pinch zoom controls and chart-route landscape support. Detailed work and validation are recorded below.
 - Reports currently export one selected vehicle and offer week/month/year/all-time periods; custom ranges and multi-vehicle report configuration remain open. The export screen no longer downloads full history just to show a preview.
-- Hosted Owner/Pilot/revocation RLS matrix, production query plans and representative large-ledger performance remain unverified. The migration history and aggregate smoke checks passed.
+- Hosted Owner/Pilot/revocation/outside permission checks and both live/synthetic query plans were completed in the 2026-11-29 follow-up. Live hosted data remains too small to establish production-scale performance.
 - A permission-restricted JSON backup of affected public tables is stored outside the repository at `/tmp/gaadipulse-supabase-backup.fAfagj`; it contains financial data and should remain local/secured or move to the operator's encrypted backup store.
-- No baseline bundle-size or low-end-device profiling was collected; the Android JS export is 7.2 MB, which is an output size, not a measured improvement.
+- No baseline bundle-size or low-end-device profiling was collected; the Android JS export is 7.2 MB, which is an output size, not a measured improvement. Emulator launch was verified, but the authenticated Insights routes could not be exercised without a test account.
 
 ## External/operator steps
 
 1. Verify hosted aggregate behavior with Owner, Pilot, revoked-member and outsider accounts, then measure plans and response time on representative production-like data.
 2. Build/install an Android development or preview build and exercise date selection, charts, screen reader labels and Hindi layouts on small and low-end devices.
+
+
+## Follow-up completion — 2026-11-29
+
+### Implemented
+
+- Added the multi-vehicle comparison screen for accessible vehicles, record-type filters and period-over-period spending/count comparisons. Totals are grouped by currency; no cross-currency sum is shown. Pilot report access remains denied by the existing policy.
+- Added Owner-only record-creator filters to supported analytics screens; creator discovery returns display names only.
+- Added maintenance-spending trends from recorded expense categories and document expiry status summaries from existing document metadata. No maintenance/document history is synthesized.
+- Added fuel purchase price trends as total amount divided by compatible recorded quantity and limited to a single quantity unit at a time.
+- Added CSV export/share for expanded charts, pinch zoom and accessible zoom controls, and orientation unlock only on expanded chart routes. Added fixed Android version code 37 for the next production sequence.
+- Added English/Hindi labels and expanded the migration tests for scoped analytics and permission behavior.
+
+### Database changes and hosted verification
+
+- Added and applied `supabase/migrations/202611280014_extended_insights.sql` using `npx supabase db push --linked --include-all`. The follow-up `npx supabase db push --linked --dry-run --include-all` returned up to date.
+- Migration adds vehicle/date/creator/category/status indexes and scoped aggregate, creator and document-summary RPCs. The aggregate/document functions run as invoker and preserve `reports.read`, per-record permissions and RLS. Creator discovery requires vehicle Owner status. No service key or elevated client path was added.
+- A transactionally rolled-back hosted matrix verified: Owner aggregate rows and creator results; Pilot has no Insights aggregate and creator filter is denied; simulated revoked Pilot has zero aggregate/financial rows; outsider has zero; anon and PUBLIC lack execute permission. Follow-up queries confirmed the real Pilot membership remained ACTIVE and no membership-change audit row persisted.
+- Hosted `EXPLAIN (ANALYZE, BUFFERS)` on real expenses used `expense_vehicle_event_range_insights` for a 30-day vehicle query and returned 2 records in 1.326 ms. This dataset is small and does not demonstrate scale behavior.
+- A temporary (rolled-back) 200,000-row PostgreSQL fixture reproduced the vehicle/date query shape. `EXPLAIN ANALYZE` used its matching partial vehicle/event index and read 94 matching rows in 32.822 ms. This validates planner/index shape only; it is not a production data-volume benchmark.
+
+### Native and automated verification
+
+| Command or check | Result |
+| --- | --- |
+| `npm run typecheck` | PASS |
+| `npm run lint` | PASS, zero warnings |
+| `npm run format:check` | PASS after formatting the implementation files |
+| `npm run i18n:check:required` | PASS; English and Hindi complete; other registered locales still partial with English fallback |
+| `npm test -- --maxWorkers=1` | PASS; 35 files, 126 tests |
+| `npx expo config --type public` | PASS; production package `com.pooniya.gaadipulse`, version 1.0.8, Android version code 37, orientation default |
+| `npx expo export --platform web` | PASS |
+| `npx expo export --platform android` | PASS; Hermes bundle 7.3 MB |
+| `npx supabase db push --linked --dry-run --include-all` | PASS; remote up to date |
+| `git diff --check` | PASS |
+| `npx expo run:android --no-bundler --device emulator-5554` | PASS native debug build. Existing production-signed package could not be replaced by a debug signature; installed and launched a separate QA package instead. Login screen rendered; no fatal React Native exception found. |
+| Hosted SQL matrix and explain checks | PASS, details above |
+
+The app could not be signed into on the emulator, so authenticated Insights navigation, pinch gestures, chart sharing and landscape transition were not manually exercised. The emulator is Pixel 10, not a low-end device. Physical-device low-memory/battery profiling, TalkBack and Hindi large-font overflow checks remain open. Maestro is not configured in this repository; no automated Maestro run is claimed.
+
+### Remaining release checks
+
+- Exercise the signed-in Insights screens on a staging test account and verify actual chart pinch/zoom, CSV share sheet, landscape rotation and return orientation.
+- Test Hindi text at system font scaling and TalkBack on an Android device; test performance on a low-end Android model and capture startup/CPU/memory/battery baselines.
+- Repeat aggregate EXPLAIN and latency measurements on production-like record volumes. Current hosted rows are too few to establish scale performance.
+- Mileage and operating-hour comparisons remain hidden when verified interval data is unavailable; this migration does not calculate or infer full-to-full mileage.
+- PDF chart export is not provided. Existing report PDF/CSV generation remains separate; chart-level share currently exports CSV.

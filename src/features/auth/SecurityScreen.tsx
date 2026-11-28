@@ -12,6 +12,7 @@ import { MenuRow, SectionHeading } from "@/src/components/ui/premium";
 import { useSession } from "./session";
 import { r } from "@/src/features/records/copy";
 import { t } from "@/src/lib/i18n";
+import { AnalyticsConsentCard } from "@/src/features/analytics/AnalyticsConsentCard";
 export default function SecurityScreen() {
   const auth = useSession();
   const [error, setError] = useState("");
@@ -75,6 +76,7 @@ export default function SecurityScreen() {
           onPress={() => router.push("/settings/deletion")}
         />
       </Card>
+      <AnalyticsConsentCard />
       {error !== "" && (
         <ErrorState
           message={error}

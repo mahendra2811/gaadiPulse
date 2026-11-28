@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useQueries } from "@tanstack/react-query";
+import { useQuery } from "@/src/lib/query";
 import { useRouter } from "expo-router";
 import { Line, Rect, Svg } from "react-native-svg";
 import { AppText, Card, ErrorState, Screen } from "@/src/components/ui";
@@ -14,7 +15,7 @@ import { readPermission } from "@/src/features/records/api";
 import { usePermissions } from "@/src/features/records/hooks";
 import { formatDate, t } from "@/src/lib/i18n";
 import { useTheme } from "@/src/lib/theme";
-import { moneyIn } from "@/src/utils/money";
+import { insightMoneyIn } from "@/src/utils/money";
 import { r } from "@/src/features/records/copy";
 import {
   aggregateAmounts,
@@ -27,8 +28,12 @@ import {
   type InsightAggregateRow,
   type InsightRange,
 } from "./analytics";
-import { fetchInsightAggregate } from "./analyticsApi";
+import {
+  fetchDocumentInsightSummary,
+  fetchScopedInsightAggregate,
+} from "./analyticsApi";
 import { InsightFilters } from "./InsightFilters";
+import { InsightHeading, InsightMoneyValue } from "./InsightMoneyValue";
 
 function ChartPreview({
   title,
@@ -43,18 +48,38 @@ function ChartPreview({
   currency: string;
   color: string;
   onOpen: () => void;
-  type: "spend" | "category";
+  type: "spend" | "category" | "price";
 }) {
   const theme = useTheme();
   const totals = useMemo(() => {
     const values = new Map<string, bigint>();
+    const selectedPriceUnit =
+      type === "price"
+        ? rows.find((row) => row.quantity_unit)?.quantity_unit
+        : null;
     rows
       .filter(
         (row) =>
           row.currency_code === currency &&
-          (type !== "category" || row.record_type === "expenses"),
+          (type !== "category" || row.record_type === "expenses") &&
+          (type !== "price" || row.quantity_unit === selectedPriceUnit),
       )
       .forEach((row) => {
+        if (type === "price") {
+          if (
+            !row.quantity_unit ||
+            row.unit_price_minor === null ||
+            !Number.isFinite(Number(row.unit_price_minor))
+          )
+            return;
+          const key = row.bucket;
+          values.set(
+            key,
+            (values.get(key) ?? 0n) +
+              BigInt(Math.round(Number(row.unit_price_minor))),
+          );
+          return;
+        }
         const key =
           type === "category" ? (row.category ?? "OTHER") : row.bucket;
         values.set(key, (values.get(key) ?? 0n) + BigInt(row.amount_minor));
@@ -81,7 +106,19 @@ function ChartPreview({
             gap: 8,
           }}
         >
-          <AppText large>{title}</AppText>
+          <Text
+            style={{
+              color: theme.ink,
+              fontSize: 19,
+              lineHeight: 26,
+              fontWeight: "700",
+              flex: 1,
+            }}
+          >
+            {type === "price" && totals.length
+              ? `${title} · ${rows.find((row) => row.quantity_unit)?.quantity_unit}`
+              : title}
+          </Text>
           <Text style={{ color: theme.primary, fontSize: 20 }}>↗</Text>
         </View>
         {totals.length ? (
@@ -156,6 +193,9 @@ export function Insights() {
   const canExpenses =
     selectedAccess.data?.["reports.read"] === true &&
     selectedAccess.data?.[readPermission("expenses")] === true;
+  const canDocuments =
+    selectedAccess.data?.["reports.read"] === true &&
+    selectedAccess.data?.[readPermission("documents")] === true;
   const bucket = analyticsBucketForRange(range, customBounds ?? undefined);
   const query = useQueries({
     queries: [bounds, before].map((period, index) => ({
@@ -179,17 +219,27 @@ export function Insights() {
       staleTime: 2 * 60_000,
       gcTime: 15 * 60_000,
       queryFn: ({ signal }: { signal: AbortSignal }) =>
-        fetchInsightAggregate({
+        fetchScopedInsightAggregate({
           user: user!,
-          vehicle: selectedVehicle!.id,
+          vehicles: [selectedVehicle!.id],
           development,
           start: period.start,
           end: period.end,
           bucket,
-          timeZone: selectedVehicle!.timezone,
+          timeZones: { [selectedVehicle!.id]: selectedVehicle!.timezone },
           signal,
         }),
     })),
+  });
+  const documentSummary = useQuery({
+    queryKey: [user, selectedVehicle?.id, "insights-document-summary"],
+    enabled: !!user && !!selectedVehicle && allowedVehicle && canDocuments,
+    staleTime: 5 * 60_000,
+    gcTime: 15 * 60_000,
+    queryFn: ({ signal }) =>
+      fetchDocumentInsightSummary([selectedVehicle!.id], development, signal, {
+        [selectedVehicle!.id]: selectedVehicle!.timezone,
+      }),
   });
   const loading =
     active.isPending ||
@@ -266,7 +316,7 @@ export function Insights() {
       <VehicleHeader vehicleId={selectedVehicle?.id} />
       {vehicles.data && vehicles.data.length > 1 ? (
         <>
-          <SectionHeading title={t("insightsVehicle")} />
+          <SectionHeading title={t("insightsVehicle")} small />
           <FilterChips
             items={vehicles.data.map((item) => ({
               id: item.id,
@@ -319,7 +369,7 @@ export function Insights() {
             <Card style={{ flex: 1, padding: 14, gap: 6 }}>
               <ColorIcon name="wallet-outline" tone="amber" size={18} />
               <AppText muted>{t("reportTotalSpend")}</AppText>
-              <AppText large>{moneyIn(spend, currency)}</AppText>
+              <InsightMoneyValue value={insightMoneyIn(spend, currency)} />
               <Text
                 style={{
                   color:
@@ -373,19 +423,21 @@ export function Insights() {
             >
               <View style={{ flex: 1 }}>
                 <AppText muted>{t("insightsFuelSpend")}</AppText>
-                <AppText large>
-                  {canFuel ? moneyIn(fuelSpend, currency) : "—"}
-                </AppText>
+                <InsightMoneyValue
+                  value={canFuel ? insightMoneyIn(fuelSpend, currency) : "—"}
+                />
               </View>
               <View style={{ flex: 1 }}>
                 <AppText muted>{t("insightsExpenseSpend")}</AppText>
-                <AppText large>
-                  {canExpenses ? moneyIn(expenseSpend, currency) : "—"}
-                </AppText>
+                <InsightMoneyValue
+                  value={
+                    canExpenses ? insightMoneyIn(expenseSpend, currency) : "—"
+                  }
+                />
               </View>
             </Card>
           )}
-          <SectionHeading title={t("insightsChartPreviews")} />
+          <SectionHeading title={t("insightsChartPreviews")} small />
           <ChartPreview
             title={t("reportRecordedSpend")}
             rows={rows.filter(
@@ -429,6 +481,27 @@ export function Insights() {
               }
             />
           ) : null}
+          {canFuel ? (
+            <ChartPreview
+              title={t("insightsFuelPriceTrend")}
+              rows={rows.filter((row) => row.record_type === "fuel")}
+              currency={currency}
+              color="#138A91"
+              type="price"
+              onOpen={() =>
+                router.push({
+                  pathname: "/insights/chart/[metric]",
+                  params: {
+                    metric: "fuel-price",
+                    vehicleId: selectedVehicle.id,
+                    range,
+                    customStart: customBounds?.start ?? "",
+                    customEnd: customBounds?.end ?? "",
+                  },
+                })
+              }
+            />
+          ) : null}
           {smartInsight ? (
             <Card
               style={{
@@ -458,7 +531,7 @@ export function Insights() {
               </AppText>
             </Card>
           ) : null}
-          <SectionHeading title={t("insightsDetailedSections")} />
+          <SectionHeading title={t("insightsDetailedSections")} small />
           <Card style={{ padding: 4 }}>
             {[
               {
@@ -472,6 +545,18 @@ export function Insights() {
                 label: t("reportExpenseCategories"),
                 icon: "pie-chart-outline",
                 show: canExpenses,
+              },
+              {
+                id: "maintenance",
+                label: t("insightsMaintenance"),
+                icon: "construct-outline",
+                show: canExpenses,
+              },
+              {
+                id: "documents",
+                label: t("insightsDocuments"),
+                icon: "document-text-outline",
+                show: canDocuments,
               },
             ]
               .filter((item) => item.show)
@@ -508,6 +593,74 @@ export function Insights() {
                   <Text style={{ color: theme.muted, fontSize: 20 }}>›</Text>
                 </Pressable>
               ))}
+          </Card>
+          {(vehicles.data?.filter((item) => !item.archived_at).length ?? 0) >
+          1 ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                router.push({
+                  pathname: "/insights/compare",
+                  params: {
+                    vehicleIds: selectedVehicle.id,
+                    range,
+                    customStart: customBounds?.start ?? "",
+                    customEnd: customBounds?.end ?? "",
+                  },
+                })
+              }
+              style={{
+                minHeight: 56,
+                paddingHorizontal: 16,
+                borderRadius: 14,
+                borderWidth: 1,
+                borderColor: theme.line,
+                backgroundColor: theme.surface,
+                justifyContent: "center",
+              }}
+            >
+              <Text
+                style={{
+                  color: theme.primary,
+                  fontSize: 16,
+                  fontWeight: "700",
+                }}
+              >
+                {t("insightsCompareVehicles")}
+              </Text>
+            </Pressable>
+          ) : null}
+          <Card style={{ padding: 14, gap: 8 }}>
+            <InsightHeading title={t("insightsDocuments")} />
+            {canDocuments ? (
+              documentSummary.isPending ? (
+                <AppText muted>{t("insightsLoadingSummary")}</AppText>
+              ) : documentSummary.error ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => void documentSummary.refetch()}
+                  style={{ minHeight: 48, justifyContent: "center" }}
+                >
+                  <AppText muted>{t("insightsLoadErrorRetry")}</AppText>
+                </Pressable>
+              ) : documentSummary.data?.[0]?.total_count ? (
+                <AppText muted>
+                  {t("insightsDocumentStatusSummary")
+                    .replace(
+                      "{upcoming}",
+                      String(documentSummary.data[0].upcoming_count),
+                    )
+                    .replace(
+                      "{overdue}",
+                      String(documentSummary.data[0].overdue_count),
+                    )}
+                </AppText>
+              ) : (
+                <AppText muted>{t("insightsNoDocumentsYet")}</AppText>
+              )
+            ) : (
+              <AppText muted>{t("insightsDocumentsUnavailable")}</AppText>
+            )}
           </Card>
           <Card style={{ padding: 14, gap: 4 }}>
             <AppText muted>

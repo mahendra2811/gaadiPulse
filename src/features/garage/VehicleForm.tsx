@@ -12,8 +12,10 @@ import { defaultVehicleTimezone, timezoneLabel } from "./timezone";
 import { readableDateTime } from "@/src/utils/dateDisplay";
 import { DateTimeInput } from "@/src/components/ui/fields";
 import { YearPickerField } from "@/src/components/ui/YearPickerField";
+import { Popup } from "@/src/components/ui/Popup";
+import { VehicleSubtypeSelector } from "./VehicleSubtypeSelector";
 import { useEffect, useState } from "react";
-import { BackHandler, View, Text } from "react-native";
+import { BackHandler, Pressable, View, Text } from "react-native";
 import { router, useLocalSearchParams, usePreventRemove } from "expo-router";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -81,6 +83,10 @@ export default function VehicleForm() {
   const toast = useToast();
   const colors = useTheme();
   const [comingSoon, setComingSoon] = useState(false);
+  const [imagePickerOpen, setImagePickerOpen] = useState(false);
+  const [pickerCategory, setPickerCategory] =
+    useState<VehicleInput["category"]>("two_wheeler");
+  const [pickerSubtype, setPickerSubtype] = useState("");
   const [step, setStep] = useState(0);
   const [additionalStep, setAdditionalStep] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
@@ -340,6 +346,32 @@ export default function VehicleForm() {
       ConfirmDialog(t("meterStep"), t("meterModeClearHelp"), apply);
     else apply();
   };
+  const openImagePicker = () => {
+    setPickerCategory(values.category);
+    setPickerSubtype(values.subtype ?? "");
+    setImagePickerOpen(true);
+  };
+  const applyImagePicker = () => {
+    form.setValue("category", pickerCategory, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    form.setValue("subtype", pickerSubtype, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    if (
+      !allowedMeterModes(pickerCategory, pickerSubtype).includes(
+        values.meter_mode,
+      )
+    ) {
+      form.setValue("meter_mode", defaultMeter(pickerCategory, pickerSubtype), {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+    setImagePickerOpen(false);
+  };
   if (id && query.error)
     return (
       <Screen title={t("edit")}>
@@ -381,52 +413,85 @@ export default function VehicleForm() {
           <AppText muted>{t("vehicleIdentityHelp")}</AppText>
           {field("nickname", t("nickname"))}
           {field("registration_number", t("registration"))}
-          <DropdownField
-            label={t("categoryStep")}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t("subtypeStep")}: ${values.subtype ? subtypeLabel(values.subtype) : t(values.category)}`}
+            accessibilityState={{ disabled: busy || !ready }}
             disabled={busy || !ready}
-            options={categories
-              .filter(supportsVehicle)
-              .map((category) => ({ value: category, label: t(category) }))}
-            value={values.category}
-            onChange={(category) => {
-              form.setValue("category", category, { shouldDirty: true });
-              const subtype = subtypeOptions(category).some(
-                (option) => option.id === values.subtype,
-              )
-                ? values.subtype
-                : "";
-              form.setValue("subtype", subtype, { shouldDirty: true });
-              if (
-                !allowedMeterModes(category, subtype).includes(
-                  values.meter_mode,
-                )
-              )
-                form.setValue("meter_mode", defaultMeter(category, subtype), {
-                  shouldDirty: true,
-                });
-            }}
-          />
-          <DropdownField
-            label={t("subtypeStep")}
-            disabled={busy || !ready}
-            options={subtypeOptions(values.category).map((option) => ({
-              value: option.id,
-              label: subtypeLabel(option.id),
-            }))}
-            value={values.subtype ?? ""}
-            onChange={(subtype) => {
-              form.setValue("subtype", subtype, { shouldDirty: true });
-              const modes = allowedMeterModes(values.category, subtype);
-              if (!modes.includes(values.meter_mode))
-                form.setValue(
-                  "meter_mode",
-                  defaultMeter(values.category, subtype),
-                  {
-                    shouldDirty: true,
-                  },
+            onPress={openImagePicker}
+            style={({ pressed }) => ({
+              minHeight: 88,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 14,
+              borderWidth: 1,
+              borderColor: colors.line,
+              borderRadius: 16,
+              backgroundColor: colors.surface,
+              padding: 12,
+              opacity: pressed ? 0.7 : 1,
+            })}
+          >
+            <View style={{ width: 64 }}>
+              <SquareArtwork
+                source={vehicleArt(
+                  values.category,
+                  values.subtype || categoryArt[values.category],
+                )}
+              />
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text
+                style={{ color: colors.ink, fontSize: 16, fontWeight: "700" }}
+              >
+                {t("subtypeStep")}
+              </Text>
+              <Text style={{ color: colors.muted, fontSize: 14 }}>
+                {values.subtype
+                  ? subtypeLabel(values.subtype)
+                  : t(values.category)}
+              </Text>
+            </View>
+            <Text style={{ color: colors.primary, fontSize: 22 }}>›</Text>
+          </Pressable>
+          <Popup
+            visible={imagePickerOpen}
+            onClose={() => setImagePickerOpen(false)}
+            title={t("subtypeStep")}
+          >
+            <AppText muted>{t("vehicleImagePickerHint")}</AppText>
+            <SectionHeading title={t("categoryStep")} />
+            <VehicleChoiceGrid
+              options={categories.filter(supportsVehicle).map((category) => ({
+                id: category,
+                label: t(category),
+                image: vehicleArt(category, categoryArt[category]),
+              }))}
+              value={pickerCategory}
+              onChange={(selected) => {
+                const category = categories.find((item) => item === selected);
+                if (!category || !supportsVehicle(category)) return;
+                setPickerCategory(category);
+                setPickerSubtype(
+                  subtypeOptions(category).some(
+                    (option) => option.id === pickerSubtype,
+                  )
+                    ? pickerSubtype
+                    : "",
                 );
-            }}
-          />
+              }}
+            />
+            <VehicleSubtypeSelector
+              key={pickerCategory}
+              category={pickerCategory}
+              value={pickerSubtype}
+              onChange={setPickerSubtype}
+            />
+            <AppButton
+              label={t("vehicleImagePickerUse")}
+              onPress={applyImagePicker}
+            />
+          </Popup>
           {form.formState.errors.subtype?.message && (
             <AppText>{form.formState.errors.subtype.message}</AppText>
           )}

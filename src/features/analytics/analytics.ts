@@ -52,16 +52,18 @@ type AnalyticsAttributes = {
 async function readValue(key: string) {
   try {
     return Platform.OS === "web"
-      ? (globalThis.localStorage?.getItem(key) ?? null)
+      ? globalThis.localStorage?.getItem(key)
       : await SecureStore.getItemAsync(key);
   } catch {
-    return null;
+    // A storage failure must never override a previously saved opt-out.
+    return undefined;
   }
 }
 
 async function writeValue(key: string, value: string | null) {
   if (Platform.OS === "web") {
-    if (typeof globalThis.localStorage === "undefined") return;
+    if (typeof globalThis.localStorage === "undefined")
+      throw new Error("Analytics preferences are unavailable.");
     if (value === null) globalThis.localStorage.removeItem(key);
     else globalThis.localStorage.setItem(key, value);
     return;
@@ -85,7 +87,7 @@ export async function getAnalyticsConsent() {
   if (!enabledRead) {
     enabledRead = readValue(CONSENT_KEY)
       .then((value) => {
-        enabled = value === "enabled";
+        enabled = value !== undefined && value !== "disabled";
         return enabled;
       })
       .finally(() => {
@@ -156,7 +158,7 @@ export async function enableAnalytics() {
     publishConsent(false);
     throw error;
   }
-  // This is the first observed open after consent, not app-store install attribution.
+  // This is the first observed open after analytics is enabled on this installation.
   await sendEvent("first_open", {}, installationId);
 }
 

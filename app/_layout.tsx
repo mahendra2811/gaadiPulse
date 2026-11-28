@@ -59,6 +59,7 @@ import {
 import { PlayUpdatePrompt } from "@/src/features/auth/PlayUpdatePrompt";
 import { WhatsNewPrompt } from "@/src/features/release/WhatsNewPrompt";
 import Constants from "expo-constants";
+import * as ScreenOrientation from "expo-screen-orientation";
 import { openPlayStore } from "@/src/features/auth/playStore";
 import {
   useReleasePolicy,
@@ -157,6 +158,15 @@ function Routes() {
   const router = useRouter();
   const segments = useSegments();
   const pathname = usePathname();
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const isExpandedChart = pathname.startsWith("/insights/chart/");
+    void ScreenOrientation.lockAsync(
+      isExpandedChart
+        ? ScreenOrientation.OrientationLock.DEFAULT
+        : ScreenOrientation.OrientationLock.PORTRAIT_UP,
+    ).catch(() => {});
+  }, [pathname]);
   const currentAppVersion = Constants.expoConfig?.version ?? "0.0.0";
   useEffect(() => {
     if (Platform.OS !== "web") void initializeReviewPrompt();

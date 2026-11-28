@@ -41,7 +41,7 @@ export function VehicleHeader({
       <View style={{ width: "25%", flexShrink: 0 }}>
         <SquareArtwork source={vehicleArt(vehicle.category, vehicle.subtype)} />
       </View>
-      <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
+      <View style={{ flex: 1, minWidth: 0, gap: 5, justifyContent: "center" }}>
         <Text style={{ color: ink, fontSize: 18, fontWeight: "800" }}>
           {title}
         </Text>
@@ -52,7 +52,7 @@ export function VehicleHeader({
             </Text>
           )}
       </View>
-      <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+      <View style={{ flex: 1, minWidth: 0, gap: 6, justifyContent: "center" }}>
         {!!brand && brand.toLowerCase() !== title.toLowerCase() && (
           <Text style={{ color: ink, fontSize: 14, fontWeight: "600" }}>
             {brand}

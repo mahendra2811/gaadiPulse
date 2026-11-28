@@ -64,6 +64,6 @@ Database writes use authorized RPCs, operation receipts, revision checks and aud
 
 Online saves await backend acknowledgement and preserve open form values on error. Stable operation IDs and revision checks remain. Requests fail fast offline and time out after 20 seconds. Read refetches can run on reconnect; writes require explicit user action. See ONLINE_ONLY_PLAN.md and SYNC_PROTOCOL.md. Earlier offline-first planning is superseded.
 
-Reminders use local notifications from actual date/readings rather than inferred travel. Reports use canonical observations, integer-paise accounting and valid full-to-full fuel intervals. Native exports load Print/Sharing on demand. Privileged account anonymization lives in an operator-authenticated Edge Function and service-role-only database function; its scheduling and provider secrets remain external setup.
+Reminders use local notifications from actual date/readings rather than inferred travel. Customer reports use vehicle-local financial entries, exact minor-unit accounting and currency-separated summaries. The standard PDF and CSV omit observations and calculated intervals. Native exports load Print/Sharing on demand. Privileged account anonymization lives in an operator-authenticated Edge Function and service-role-only database function; its scheduling and provider secrets remain external setup.
 
 See SCREEN_MAP.md for actual routes, STAGE_3_HANDOFF.md for the final source handoff, and QA_TEST_MATRIX.md for unexecuted validation.

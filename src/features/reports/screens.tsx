@@ -9,26 +9,24 @@ import { useSession, useAccountId } from "@/src/features/auth/session";
 import {
   access as verifyAccess,
   listRecords,
-  readPermission,
 } from "@/src/features/records/api";
 import { usePermissions } from "@/src/features/records/hooks";
-import { observations as loadObservations } from "@/src/features/meters/api";
+import { dateInZone } from "@/src/features/progress/schema";
+import { useQuery } from "@/src/lib/query";
 import { r } from "@/src/features/records/copy";
 import { exportText, exportPdf } from "./export";
 import { reportCsv } from "./csv";
 import { reportHtml } from "./reportHtml";
 import { ExportActions } from "./ExportActions";
-import { buildReport, type ReportKind } from "./reportData";
+import {
+  buildReport,
+  exactReportAmount,
+  reportBounds,
+  type ReportKind,
+} from "./reportData";
+import { fetchScopedInsightAggregate } from "./analyticsApi";
 import type { InsightPeriod } from "./insightPeriods";
-
-const kinds: ReportKind[] = [
-  "fuel",
-  "expenses",
-  "meters",
-  "reminders",
-  "documents",
-];
-type ExportFormat = "json" | "csv" | "pdf";
+import type { CurrencyCode } from "@/src/utils/currency";
 
 export function Reports() {
   const vehicle = useActiveVehicle().vehicle;
@@ -36,34 +34,68 @@ export function Reports() {
   const { development } = useSession();
   const access = usePermissions(vehicle?.id);
   const [error, setError] = useState("");
-  const [failedFormat, setFailedFormat] = useState<ExportFormat | null>(null);
+  const [failedFormat, setFailedFormat] = useState<"csv" | "pdf" | null>(null);
   const [busy, setBusy] = useState(false);
   const [period, setPeriod] = useState<InsightPeriod>("month");
+  const today = vehicle ? dateInZone(new Date(), vehicle.timezone) : "";
+  const bounds = reportBounds(period, today);
+  const canReport = access.data?.["reports.read"] === true;
+  const canFuel = access.data?.["fuel.read"] === true;
+  const canExpenses = access.data?.["expenses.read"] === true;
+  const preview = useQuery({
+    queryKey: [
+      user,
+      vehicle?.id,
+      "report-preview",
+      period,
+      bounds.start,
+      bounds.end,
+      canFuel,
+      canExpenses,
+    ],
+    enabled: !!user && !!vehicle && canReport && (canFuel || canExpenses),
+    staleTime: 2 * 60_000,
+    gcTime: 15 * 60_000,
+    queryFn: ({ signal }) =>
+      fetchScopedInsightAggregate({
+        user: user!,
+        vehicles: [vehicle!.id],
+        development,
+        start: bounds.start,
+        end: bounds.end,
+        bucket: "month",
+        timeZones: { [vehicle!.id]: vehicle!.timezone },
+        signal,
+      }),
+  });
+  const previewRows = preview.data ?? [];
+  const count = previewRows.reduce((sum, row) => sum + row.record_count, 0);
+  const totals = new Map<string, bigint>();
+  for (const row of previewRows)
+    totals.set(
+      row.currency_code,
+      (totals.get(row.currency_code) ?? 0n) + BigInt(row.amount_minor),
+    );
+  const previewLoading =
+    !!vehicle &&
+    !!user &&
+    canReport &&
+    (canFuel || canExpenses) &&
+    preview.isPending;
   const loading = !!vehicle && !!user && access.isPending;
-  const includedKinds = kinds.filter(
-    (kind) =>
-      access.data?.["reports.read"] === true &&
-      access.data?.[readPermission(kind)] === true,
-  );
 
-  const exportData = async (format: ExportFormat) => {
-    if (
-      !vehicle ||
-      !user ||
-      loading ||
-      busy ||
-      access.data?.["reports.read"] !== true
-    )
-      return;
+  const exportData = async (format: "csv" | "pdf") => {
+    if (!vehicle || !user || loading || busy || !canReport) return;
     setBusy(true);
     setError("");
     setFailedFormat(null);
     try {
       const permissions = await verifyAccess(vehicle.id, development);
       if (!permissions["reports.read"]) throw new Error(r("permission"));
-      const allowed = kinds.filter(
-        (kind) => permissions[readPermission(kind)] === true,
+      const allowed = (["fuel", "expenses"] as const).filter(
+        (kind) => permissions[`${kind}.read`] === true,
       );
+      if (!allowed.length) throw new Error(r("permission"));
       const records = (
         await Promise.all(
           allowed.map(async (kind) =>
@@ -73,57 +105,22 @@ export function Reports() {
           ),
         )
       ).flat();
-      const meterAllowed = permissions["meters.read"] === true;
-      const observations = [];
-      if (meterAllowed) {
-        for (let offset = 0; ; offset += 100) {
-          const page = await loadObservations(
-            user,
-            vehicle.id,
-            development,
-            true,
-            offset,
-            100,
-          );
-          observations.push(...page);
-          if (page.length < 100) break;
-        }
-      }
       const generatedAt = new Date().toISOString();
-      const report = buildReport({
-        vehicle,
-        period,
-        generatedAt,
-        records,
-        observations,
-        includedKinds: allowed,
-        canReadMeters: meterAllowed,
-      });
-      const currentPermissions = await verifyAccess(vehicle.id, development);
+      const report = buildReport({ vehicle, period, generatedAt, records });
+      const current = await verifyAccess(vehicle.id, development);
       if (
-        !currentPermissions["reports.read"] ||
-        allowed.some(
-          (kind) => currentPermissions[readPermission(kind)] !== true,
-        ) ||
-        (meterAllowed && currentPermissions["meters.read"] !== true)
+        !current["reports.read"] ||
+        allowed.some((kind: ReportKind) => current[`${kind}.read`] !== true)
       )
         throw new Error(t("reportAccessChanged"));
-      const name = `GaadiPulse-${vehicle.id}-${period}-${generatedAt.slice(0, 10)}`;
-      if (format === "json") {
-        await exportText(
-          JSON.stringify(report, null, 2),
-          `${name}.json`,
-          "application/json",
-        );
-      } else if (format === "csv") {
+      const name = `GaadiPulse-report-${period}-${generatedAt.slice(0, 10)}`;
+      if (format === "csv")
         await exportText(
           reportCsv(report),
           `${name}.csv`,
           "text/csv;charset=utf-8",
         );
-      } else {
-        await exportPdf(reportHtml(report));
-      }
+      else await exportPdf(reportHtml(report));
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));
       setFailedFormat(format);
@@ -132,7 +129,7 @@ export function Reports() {
     }
   };
 
-  if (access.error) {
+  if (access.error)
     return (
       <Screen title={r("reports")}>
         <ErrorState
@@ -141,17 +138,17 @@ export function Reports() {
         />
       </Screen>
     );
-  }
   return (
     <Screen
       compact
       title={r("reports")}
-      loading={loading || busy}
+      loading={loading || busy || previewLoading}
       banner="reports"
     >
       <VehicleHeader />
-      <AppText muted>{r("authorizedScope")}</AppText>
-      {access.data && !access.data["reports.read"] ? (
+      {!vehicle ? (
+        <AppText muted>{t("reportSelectedVehicle")}</AppText>
+      ) : !canReport && !loading ? (
         <AppText>{r("permission")}</AppText>
       ) : (
         <>
@@ -164,32 +161,51 @@ export function Reports() {
             value={period}
             onChange={(value) => setPeriod(value as InsightPeriod)}
           />
-          <Card style={{ padding: 16, gap: 8 }}>
-            <SectionHeading title={t("reportConfigurationTitle")} />
-            {vehicle ? (
-              <AppText muted>
-                {t("reportVehicle")}:{" "}
-                {vehicle.nickname ||
-                  vehicle.model ||
-                  t("reportSelectedVehicle")}{" "}
-                · {t("reportTimezone")}: {vehicle.timezone}
-              </AppText>
-            ) : null}
+          <Card style={{ padding: 16, gap: 10 }}>
+            <SectionHeading title={t("reportPreviewTitle")} />
             <AppText muted>
-              {t("reportIncludedTypes")}{" "}
-              {includedKinds.join(", ") || t("reportNone")}
+              {vehicle.nickname || vehicle.model || t("reportSelectedVehicle")}{" "}
+              ·{" "}
+              {bounds.start
+                ? t("reportDateRange")
+                    .replace("{start}", bounds.start)
+                    .replace("{end}", bounds.end ?? bounds.start)
+                : t("reportAllTime")}
             </AppText>
-            <AppText muted>{t("reportGenerateOnDemand")}</AppText>
-            <ExportActions
-              disabled={
-                busy ||
-                loading ||
-                !vehicle ||
-                access.data?.["reports.read"] !== true
-              }
-              onExport={(format) => void exportData(format)}
-            />
+            {preview.error ? (
+              <ErrorState
+                message={t("insightsLoadError")}
+                retry={() => void preview.refetch()}
+              />
+            ) : previewLoading ? (
+              <AppText muted>{t("loading")}</AppText>
+            ) : (
+              <>
+                <AppText>
+                  {t("reportSummaryRecords")}: {count}
+                </AppText>
+                {count === 0 ? (
+                  <AppText muted>{t("reportEmptyPeriod")}</AppText>
+                ) : (
+                  [...totals.entries()]
+                    .sort(([a], [b]) => a.localeCompare(b))
+                    .map(([currency, amount]) => (
+                      <AppText key={currency}>
+                        {currency}{" "}
+                        {exactReportAmount(amount, currency as CurrencyCode)}
+                      </AppText>
+                    ))
+                )}
+              </>
+            )}
           </Card>
+          <AppText muted>{t("reportGenerateOnDemand")}</AppText>
+          <ExportActions
+            disabled={
+              busy || loading || !canReport || (!canFuel && !canExpenses)
+            }
+            onExport={(format) => void exportData(format)}
+          />
         </>
       )}
       {error ? (

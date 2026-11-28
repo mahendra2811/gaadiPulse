@@ -38,6 +38,8 @@ import { vehicleArt } from "@/src/lib/assets";
 import { formatNumber, t } from "@/src/lib/i18n";
 import { useSession, useAccountId } from "@/src/features/auth/session";
 import { useProfile } from "@/src/features/auth/profile";
+import { useQuery } from "@/src/lib/query";
+import { unreadNotificationCount } from "@/src/features/notifications/api";
 import { dateInZone } from "@/src/features/progress/schema";
 function permissionsAllowFuel(
   value: Record<string, boolean | number> | undefined,
@@ -480,6 +482,12 @@ export function Home() {
   const { development } = useSession();
   const profile = useProfile();
   const user = useAccountId();
+  const unread = useQuery({
+    queryKey: [user, "notification-unread-count"],
+    enabled: !!user && !development,
+    queryFn: unreadNotificationCount,
+    staleTime: 15_000,
+  });
   const v = query.vehicle;
   const vehicleId = v?.id;
   const access = useVehicleAccess(v?.id);
@@ -551,7 +559,15 @@ export function Home() {
           paddingVertical: 6,
         }}
       >
-        <View style={{ flex: 1 }}>
+        <View
+          style={{
+            flex: 1,
+            minWidth: 0,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 5,
+          }}
+        >
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -561,6 +577,7 @@ export function Home() {
               fontSize: 18,
               lineHeight: 26,
               fontWeight: "600",
+              flexShrink: 1,
             }}
           >
             {(() => {
@@ -575,16 +592,58 @@ export function Home() {
               return name ? `${greeting}, ${name}` : greeting;
             })()}
           </Text>
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <Ionicons name="sunny" size={22} color="#F4A62A" />
+          </View>
         </View>
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            (unread.data ?? 0) > 0
+              ? `${t("notifications.center")}: ${unread.data} ${t("notifications.unreadCount")}`
+              : t("notifications.center")
+          }
+          onPress={() => router.push("/notifications")}
           style={{
-            padding: 5,
+            width: 48,
+            height: 48,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 24,
+            backgroundColor: colors.surface,
+            borderWidth: 1,
+            borderColor: colors.line,
           }}
         >
-          <Ionicons name="sunny" size={30} color="#F4A62A" />
-        </View>
+          <Ionicons name="notifications-outline" size={21} color={colors.ink} />
+          {(unread.data ?? 0) > 0 ? (
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                position: "absolute",
+                top: 1,
+                right: 1,
+                minWidth: 18,
+                height: 18,
+                borderRadius: 9,
+                backgroundColor: colors.primary,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingHorizontal: 3,
+              }}
+            >
+              <Text
+                style={{ color: "#FFFFFF", fontSize: 10, fontWeight: "700" }}
+              >
+                {unread.data}
+              </Text>
+            </View>
+          ) : null}
+        </Pressable>
       </View>
       {query.error ? (
         <ErrorState

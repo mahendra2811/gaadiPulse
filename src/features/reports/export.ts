@@ -2,7 +2,7 @@ import { Platform, Share } from "react-native";
 import { File, Paths } from "expo-file-system";
 import { t } from "@/src/lib/i18n";
 
-export { csvCell, recordsCsv } from "./csv";
+export { csvCell } from "./csv";
 
 export async function exportText(text: string, filename: string, mime: string) {
   if (Platform.OS === "web") {

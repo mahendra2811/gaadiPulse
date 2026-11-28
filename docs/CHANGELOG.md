@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Moved the Home greeting sun beside the user name and added a notification bell with the shared live unread count.
+
+- Redesigned Reports as a two-action builder: readable PDF summary and exact financial CSV ledger, with permission-scoped preview, English/Hindi labels, and no raw customer export payloads.
+
 - Completed the remaining Insights sections: multi-vehicle comparison, Owner-only record creator filters, maintenance expense and document expiry summaries, and compatible-unit fuel price trends.
 - Added chart CSV export through native sharing, pinch zoom with accessible zoom controls, and landscape orientation for expanded analytics routes.
 - Added additive migration `202611280014_extended_insights.sql` with scoped aggregate/document/creator RPCs and matching indexes. Applied to the linked Supabase project; hosted Owner, Pilot, revoked Pilot and outsider checks passed with rollback.

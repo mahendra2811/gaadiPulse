@@ -3,23 +3,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "@/src/lib/theme";
 import { t } from "@/src/lib/i18n";
 
-type Format = "json" | "csv" | "pdf";
+type Format = "csv" | "pdf";
 const formats = [
-  {
-    id: "json",
-    label: "JSON",
-    icon: "code-slash-outline",
-  },
-  {
-    id: "csv",
-    label: "CSV",
-    icon: "grid-outline",
-  },
-  {
-    id: "pdf",
-    label: "PDF",
-    icon: "document-text-outline",
-  },
+  { id: "pdf", labelKey: "reportDownloadPdf", icon: "document-text-outline" },
+  { id: "csv", labelKey: "reportDownloadCsv", icon: "grid-outline" },
 ] as const;
 export function ExportActions({
   disabled,
@@ -35,17 +22,13 @@ export function ExportActions({
         <Pressable
           key={format.id}
           accessibilityRole="button"
-          accessibilityLabel={t("exportFormatAccessibility").replace(
-            "{format}",
-            format.label,
-          )}
+          accessibilityLabel={t(format.labelKey)}
           accessibilityState={{ disabled }}
           disabled={disabled}
           onPress={() => onExport(format.id)}
           style={({ pressed }) => ({
-            flexBasis: 80,
+            flexBasis: 130,
             flexGrow: 1,
-            minWidth: 0,
             opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
           })}
         >
@@ -59,15 +42,19 @@ export function ExportActions({
               alignItems: "center",
               justifyContent: "center",
               gap: 7,
-              paddingVertical: 14,
-              paddingHorizontal: 4,
+              padding: 14,
             }}
           >
             <Ionicons name={format.icon} color={colors.primary} size={25} />
             <Text
-              style={{ color: colors.ink, fontWeight: "700", fontSize: 14 }}
+              style={{
+                color: colors.ink,
+                fontWeight: "700",
+                fontSize: 14,
+                textAlign: "center",
+              }}
             >
-              {format.label}
+              {t(format.labelKey)}
             </Text>
           </View>
         </Pressable>

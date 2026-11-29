@@ -517,6 +517,14 @@ export function Home() {
     }, [queryClient, user, vehicleId]),
   );
   const colors = useTheme();
+  const greetingHour = new Date(now).getHours();
+  const greeting =
+    greetingHour < 12
+      ? t("uiGoodMorning")
+      : greetingHour < 17
+        ? t("uiGoodAfternoon")
+        : t("uiGoodEvening");
+  const greetingName = profile.data?.display_name.trim();
   const latestReadings = (["KM", "HOURS"] as const)
     .filter((kind) => v?.meter_mode === "BOTH" || v?.meter_mode === kind)
     .map((kind) => readings.data?.find((row) => row.reading_type === kind))
@@ -560,6 +568,10 @@ export function Home() {
         }}
       >
         <View
+          accessible
+          accessibilityLabel={
+            greetingName ? `${greeting}, ${greetingName}` : greeting
+          }
           style={{
             flex: 1,
             minWidth: 0,
@@ -569,28 +581,14 @@ export function Home() {
           }}
         >
           <Text
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.85}
             style={{
               color: colors.ink,
               fontSize: 18,
               lineHeight: 26,
               fontWeight: "600",
-              flexShrink: 1,
             }}
           >
-            {(() => {
-              const hour = new Date(now).getHours();
-              const greeting =
-                hour < 12
-                  ? t("uiGoodMorning")
-                  : hour < 17
-                    ? t("uiGoodAfternoon")
-                    : t("uiGoodEvening");
-              const name = profile.data?.display_name.trim();
-              return name ? `${greeting}, ${name}` : greeting;
-            })()}
+            {greetingName ? `${greeting}` : greeting}
           </Text>
           <View
             accessibilityElementsHidden
@@ -598,6 +596,21 @@ export function Home() {
           >
             <Ionicons name="sunny" size={22} color="#F4A62A" />
           </View>
+          {!!greetingName && (
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={{
+                color: colors.ink,
+                fontSize: 18,
+                lineHeight: 26,
+                fontWeight: "600",
+                flexShrink: 1,
+              }}
+            >
+              {greetingName}
+            </Text>
+          )}
         </View>
         <Pressable
           accessibilityRole="button"

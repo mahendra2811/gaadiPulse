@@ -2,9 +2,11 @@
 
 ## Consent and privacy
 
-Analytics is off by default and is enabled only from Settings. The app creates
-a random installation UUID only after opt-in. On Android/iOS it is stored in
-SecureStore; web uses local storage only after opt-in. No Supabase account ID,
+Analytics is on by default when no preference has been saved. The user can turn
+it off in Settings → Security, and that choice persists. A preference-storage
+read failure resolves off. The app creates a random installation UUID only
+while analytics is enabled. On Android/iOS it is stored in SecureStore; web
+uses local storage. No Supabase account ID,
 vehicle ID, email, registration number, document details, record payload,
 request URL, notification token or free text is sent.
 
@@ -24,10 +26,10 @@ launch using the same installation UUID.
 
 ## What the metrics mean
 
-- `first_open` is the first observed app open after opt-in on this installation.
+- `first_open` is the first observed app open while analytics is enabled on this installation.
   It is not Play Store install attribution; Play Store installs cannot be
   verified from this client event. Reinstalling creates a new installation ID.
-- Daily active installations are distinct consented IDs with an
+- Daily active installations are distinct analytics-enabled IDs with an
   `app_foreground` event that day. Monthly active installations are distinct
   IDs during the calendar month. D1/D7/D30 retention compares exact UTC calendar
   days from the first observed open.
@@ -41,8 +43,8 @@ launch using the same installation UUID.
 - `feature_opened` is throttled to one event per feature every ten minutes.
   API timings are aggregated in memory and sent in batches of up to 20 requests
   or on app background. No endpoint names or request content are retained.
-- Startup timing runs only for users who had already opted in before the app
-  process started. A person who opts in during a session begins startup
+- Startup timing runs only when analytics was enabled before the app
+  process started. A person who enables it during a session begins startup
   measurement on their next launch.
 
 ## Operator views
@@ -53,11 +55,11 @@ Operators can query these views from the Supabase SQL Editor or connect a
 protected internal dashboard. Do not expose them through app-facing APIs.
 
 The migration schedules `prune_app_analytics()` at 02:15 UTC daily when
-`pg_cron` is already enabled. If it is not enabled on the target Supabase
-project, an operator must enable the extension and schedule the function before
-turning on analytics in production. No production dashboard, hosted migration,
-Edge Function deployment or scheduled job has been configured by this local
-implementation.
+`pg_cron` is enabled. The analytics migrations were applied to the linked
+project during the Stage 6 work; deployment of the Edge Function, the pruning
+schedule and the protected operator dashboard still require separate operator
+verification. If `pg_cron` is unavailable, arrange equivalent 90-day pruning
+before a production release.
 
 ## Release steps
 

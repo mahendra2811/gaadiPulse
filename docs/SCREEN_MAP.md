@@ -1,6 +1,6 @@
 # Implemented route and permission map
 
-> Current override: authenticated account data is online-only. Offline draft/cache/outbox descriptions below are historical and superseded by [ONLINE_ONLY_PLAN.md](ONLINE_ONLY_PLAN.md). The standalone Sync/Connection destination was removed; per-screen network errors still provide recovery. Confirm current feature visibility against the [product brief](GAADIPULSE_COMPREHENSIVE_PRODUCT_BRIEF.md); live-backend acceptance remains open.
+> Current override: authenticated account data is online-only. Offline draft/cache/outbox descriptions below are historical and superseded by [ARCHITECTURE.md](ARCHITECTURE.md). The standalone Sync/Connection destination was removed; per-screen network errors still provide recovery. Confirm current feature visibility against the [product brief](GAADIPULSE_COMPREHENSIVE_PRODUCT_BRIEF.md); live-backend acceptance remains open.
 
 Composed screens are reused for related modules; no empty files are counted as destinations. Four primary tabs persist. Other forms/details open outside the tabs.
 
@@ -25,14 +25,10 @@ Composed screens are reused for related modules; no empty files are counted as d
 | `/owner/members`                                | Owner grant by email, unresolved/resolved grants, member role/permission editing, protected admin and defaults                                                                              |
 | `/owner/form-builder`                           | Owner templates, typed fields, defaults/constraints/options, duplicate/reorder/remove, Pilot preview, date policy, immutable publish and version history                                    |
 | `/maintenance`                                  | Authorized service/repair/tyre/battery history linked to original expense, without duplicate accounting                                                                                     |
-| `/reports`                                      | Scoped reports, measured intervals, custom reportable fields, CSV/JSON/PDF export; live export authorization in real mode                                                                   |
-| `/settings`, `/settings/profile`                | Theme, persisted locale, profile/timezone, explicit opt-in analytics, notification preferences and sign-out                                                                                 |
+| `/reports`                                      | Permitted vehicle and period summary with customer PDF summary and CSV financial ledger; access is rechecked before sharing                                                                 |
+| `/settings`, `/settings/profile`                | Theme, persisted locale, profile/timezone, notification preferences and sign-out                                                                                                             |
 | `/settings/sync`                                | Compatibility route for connection settings; no offline queue or durable drafts                                                                                                             |
-| `/settings/security`                            | Account deletion request/dependency explanation and Android settings                                                                                                                        |
+| `/settings/security`                            | Account deletion, notification settings and the anonymous analytics on/off preference                                                                                                       |
 | `/settings/help`, `/settings/about`             | FAQ and support actions (email, bug, feature and calculation report); permanent What's New, update/review/share/feedback actions and product identity                                       |
 
-Vehicle roles are resolved per membership. Financial read/create/edit permissions are independent. `progress.view` gives Pilots only their own submissions, with Owner-only fields removed by SQL. Permission checks in UI do not replace backend RLS/RPC authorization. Owner-only deep links are rejected by the server. Native date/time dialogs are Android-specific; ISO inputs remain the fallback. Photo capture, uploads, GPS and untranslated Hindi are deliberately unavailable.
-
-Runtime navigation, keyboard, TalkBack, width and end-to-end validation are NOT RUN for Stage 2/3 under the user's instruction to defer testing.
-
-Secondary browsing screens now share the floating navigation bar. Entry/edit forms, profile/security, form builder and Auth omit it; More opens the left-side 75% drawer from any enabled browsing destination. Runtime verification remains pending.
+Vehicle roles are resolved per membership. Financial read/create/edit permissions are independent. `progress.view` gives Pilots only their own submissions, with Owner-only fields removed by SQL. UI checks do not replace backend RLS/RPC authorization. Photo capture, uploads and GPS remain deferred. English and Hindi are complete; other selectable languages fall back to English. Device and accessibility acceptance is tracked in [known issues](KNOWN_ISSUES.md) and the [QA matrix](QA_TEST_MATRIX.md).

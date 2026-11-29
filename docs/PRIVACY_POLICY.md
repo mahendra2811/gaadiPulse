@@ -1,7 +1,7 @@
 # GaadiPulse Privacy Policy
 
 **Effective date:** 4 November 2026  
-**Last updated:** 4 November 2026
+**Last updated in source:** 29 November 2026. Operator review is required before publication.
 
 Mahendra Singh (“we”, “us” or “our”) operates GaadiPulse, a vehicle management app. This policy explains how we handle information when you use the app or contact us.
 
@@ -16,6 +16,8 @@ Mahendra Singh (“we”, “us” or “our”) operates GaadiPulse, a vehicle 
 
 We use information to create and authenticate accounts; store and display vehicle records; show fuel, expense and meter history; calculate summaries; apply access permissions; maintain and secure the service; investigate problems and abuse; respond to requests; and meet applicable legal obligations. We use email to deliver authentication and account-related communications.
 
+Anonymous app usage and performance analytics is on by default and can be turned off under **Settings → Security**. When enabled, the app sends a random installation identifier, app version, language, allowlisted feature events and coarse startup/API timing. It does not include account or vehicle IDs, registration numbers, record details, request URLs or free text. Turning it off stops collection and requests deletion of that installation's analytics events. Events expire after 90 days. See the [analytics operations reference](ANALYTICS_AND_RETENTION.md).
+
 ## Sharing and service providers
 
 We use Supabase for services including authentication and hosted data storage. Google processes information under its own policies when you choose Google sign-in. Email delivery providers process information to send authentication and account-related messages.
@@ -28,7 +30,7 @@ We may disclose information when required by applicable law or where reasonably 
 
 The current vehicle-record features require an internet connection. Authentication session information and certain preferences may be stored on your device. Data from an older version may remain on your device; the current version does not automatically upload old offline drafts.
 
-The current app does not offer GPS tracking or photo or file uploads. Optional device notifications and other features may be offered in a later release. We will update this policy and provide any disclosures required by law or platform rules if our practices change.
+The current app does not offer GPS tracking or photo or file uploads. It supports optional device notifications; Android permission can be denied or changed in device settings. We will update this policy if our practices change.
 
 ## Retention
 

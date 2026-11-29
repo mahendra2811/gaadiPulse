@@ -159,6 +159,16 @@ function DashboardContent({
         show: !!permissions.data?.["meters.create"],
         run: () => navigate("meters", "add"),
       },
+      {
+        label: t("uiViewInsights"),
+        icon: "stats-chart",
+        tone: "violet",
+        show:
+          !!permissions.data?.["reports.read"] &&
+          (!!permissions.data?.["fuel.read"] ||
+            !!permissions.data?.["expenses.read"]),
+        run: () => router.push("/insights"),
+      },
     ] satisfies Action[]
   ).filter((action) => action.show);
   const secondary = (

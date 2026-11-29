@@ -1,6 +1,6 @@
 # Security architecture and current verification boundary
 
-> Current override: authenticated account data is online-only. Offline cache/outbox descriptions below are historical and superseded by [ONLINE_ONLY_PLAN.md](ONLINE_ONLY_PLAN.md). A standalone Sync/Connection destination was removed. On 2026-11-28 a read-only catalog review of the linked Supabase project found RLS enabled on ordinary public tables, no anon table privileges, and no authenticated direct insert/update/delete grants. These catalog checks and local PostgreSQL tests do not replace adversarial hosted Auth/JWT/PostgREST tests.
+> Current override: authenticated account data is online-only. Offline cache/outbox descriptions below are historical and superseded by [ARCHITECTURE.md](ARCHITECTURE.md). A standalone Sync/Connection destination was removed. On 2026-11-28 a read-only catalog review of the linked Supabase project found RLS enabled on ordinary public tables, no anon table privileges, and no authenticated direct insert/update/delete grants. These catalog checks and local PostgreSQL tests do not replace adversarial hosted Auth/JWT/PostgREST tests.
 
 ## Backend authority
 
@@ -38,6 +38,6 @@ The client receives only project URL and publishable key. Service-role and delet
 
 ## Verification and operations
 
-The 2026-11-28 read-only hosted catalog audit and PGlite suites are recorded in `docs/STAGE_3_HANDOFF.md`. The local full migration chain and tests pass, including Owner/Pilot/outsider and rate-limit fixtures. Local migrations 005–009 remain absent from the linked project's migration history, and no migration was deployed. Live Owner/Pilot/outsider JWT tests, revoke-then-read/write attempts, hosted RLS checks and restore drills remain release gates.
+The 2026-11-28 read-only hosted catalog audit and PGlite suites are recorded in `docs/archieve/STAGE_3_HANDOFF.md`. Later migrations and hosted Insights authorization checks are recorded in `docs/archieve/STAGE_6_HANDOFF.md` and the latest handoff. Treat each handoff as evidence for its date and exact scope. Full authenticated device flows and restore drills remain release gates; see `docs/KNOWN_ISSUES.md` and `docs/QA_TEST_MATRIX.md`.
 
 Enable provider-level daily backups or PITR according to the project's recovery objectives, and maintain a separate protected logical backup for critical releases. Test restores into an isolated project before relying on backups. Database backups do not contain Storage objects. Monitor Supabase query performance, database/API usage, storage, connection counts and pooler connections. This app uses Supabase's HTTP Data API from mobile; use the managed transaction pooler for server-side scripts/functions that open direct Postgres connections, not a direct connection per device. See `docs/EXTERNAL_SETUP_AND_RELEASE.md` for operator steps.

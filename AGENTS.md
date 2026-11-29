@@ -1,6 +1,6 @@
 # Agent contract for implementing GaadiPulse
 
-You are implementing a real app. Begin by reading `PROJECT_REFERENCE.md`, `docs/START_HERE.md`, the active `PROMPT_*.md`, and the prior `docs/STAGE_*_HANDOFF.md` files. Never replace working code with a demo.
+You are implementing a real app. Begin by reading `PROJECT_REFERENCE.md`, `docs/START_HERE.md`, the latest `docs/STAGE_*_HANDOFF.md`, and relevant prior handoffs in `docs/archieve/`. Read an active stage prompt when stage work is requested. Never replace working code with a demo.
 
 ## Priority and scope
 1. User's latest explicit requirements and `PROJECT_REFERENCE.md` override examples or guesswork. Resolve gaps with safe defaults and record decisions in `docs/DECISIONS.md`.

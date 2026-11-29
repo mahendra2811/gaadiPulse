@@ -1,6 +1,6 @@
 # Operator-owned release checklist
 
-Use this checklist with the [QA matrix](QA_TEST_MATRIX.md), [external setup guide](EXTERNAL_SETUP_AND_RELEASE.md), and the latest [stage handoff](STAGE_3_HANDOFF.md). It lists actions requiring the operator's own provider, database, device, or Play Console access.
+Use this checklist with the [QA matrix](../QA_TEST_MATRIX.md), [external setup guide](../EXTERNAL_SETUP_AND_RELEASE.md), and the latest [stage handoff](STAGE_3_HANDOFF.md). It lists actions requiring the operator's own provider, database, device, or Play Console access.
 
 ## Backend and identity
 

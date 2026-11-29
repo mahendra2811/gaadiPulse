@@ -1,8 +1,8 @@
 # GaadiPulse — PROJECT_REFERENCE.md
 
-> Current override (27 November 2026): authenticated account data is online-only; offline draft/cache/outbox descriptions below are historical and superseded by [ONLINE_ONLY_PLAN.md](docs/ONLINE_ONLY_PLAN.md). The temporary focused bike/car rollout was later reversed; use [the current product brief](docs/GAADIPULSE_COMPREHENSIVE_PRODUCT_BRIEF.md) for scope and [the latest handoff](docs/STAGE_3_HANDOFF.md) for evidence. A standalone Sync/Connection destination was removed; live-backend and release acceptance remain open.
+> Current override (27 November 2026): authenticated account data is online-only; offline draft/cache/outbox descriptions below are historical and superseded by [ARCHITECTURE.md](docs/ARCHITECTURE.md). The temporary focused bike/car rollout was later reversed; use [the current product brief](docs/GAADIPULSE_COMPREHENSIVE_PRODUCT_BRIEF.md) for scope and [the latest handoff](docs/STAGE_7_HANDOFF.md) for evidence. A standalone Sync/Connection destination was removed; live-backend and release acceptance remain open.
 
-> Read this entire file before every implementation stage. This is the product contract for Codex. Three stage prompts follow in order. Android-first, English UI initially; Hindi translations later. Product is free.
+> Read this entire file before implementation. This is the original product contract; later decisions and the current product brief supersede outdated stage details. Android-first, English and Hindi UI, with other languages falling back to English.
 
 ## Product identity and goal
 - Android application ID: `com.pooniya.gaadipulse`. User confirmed on 3 November 2026 that the GaadiPulse app entry has been created in Google Play Console. Use this package for release builds and Android OAuth configuration; Play publication has not been confirmed.
@@ -125,9 +125,9 @@ Use assets only when generated/available; no false inference of specific vehicle
 
 ## Expanded support kit (added for Codex implementation)
 - `AGENTS.md` persistent agent instructions; `README.md` and `docs/START_HERE.md` for exact run sequence.
-- `docs/ARCHITECTURE.md`, `docs/SCREEN_MAP.md`, `docs/UI_DESIGN_SYSTEM.md`, `docs/FORM_BUILDER_SPEC.md`, `docs/API_CONTRACTS.md` for implementation maps.
-- `docs/SECURITY_AND_RLS.md`, `docs/SYNC_PROTOCOL.md`, `docs/FEATURE_ACCEPTANCE_MATRIX.md` for security and QA.
-- `docs/EXTERNAL_SETUP_AND_RELEASE.md`, `docs/MANUAL_ACTIONS_AFTER_3_PROMPTS.md`, `docs/COMMANDS_AND_TROUBLESHOOTING.md` for user-owned setup and launch.
+- `docs/ARCHITECTURE.md`, `docs/SCREEN_MAP.md`, `docs/UI_DESIGN_SYSTEM.md`, and `docs/FORM_BUILDER_SPEC.md` for current implementation guidance. Historical conceptual API contracts are in `docs/archieve/API_CONTRACTS.md`; the migrations and code define actual signatures.
+- `docs/SECURITY_AND_RLS.md`, `docs/ARCHITECTURE.md`, `docs/FEATURE_ACCEPTANCE_MATRIX.md` for security and QA.
+- `docs/START_HERE.md`, `docs/EXTERNAL_SETUP_AND_RELEASE.md`, `docs/RELEASE_PROCESS.md`, and `docs/ANDROID_RELEASE_COMMANDS.md` for setup and launch.
 - `docs/ASSET_MANIFEST.md`, `docs/ASSETS.md`, `assets/vehicle-subtypes/`, and the current imported artwork under `assets/` for visuals.
 - `config/` contains publishable-only environment example, vehicle model seed, progress form presets, English strings, tokens and release config examples; no secrets.
 - `supabase/reference/001_core_schema.sql` is initial RLS-aware design reference. Codex must reconcile and validate full migrations; this reference is not automatically run.

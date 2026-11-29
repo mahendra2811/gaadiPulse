@@ -65,7 +65,7 @@ No Git revision is available: this workspace was not initialized as a repository
 - Persistent personal drafts, scoped cache leases, idempotent foreground outbox, backoff, rejected/conflict recovery, local/server comparison, export/remove and last-sync status.
 - Theme, English catalogs, disabled Hindi, profile/security/help/about, local pre-release legal content and account deletion request/operator anonymization workflow.
 
-Actual routes are listed in [SCREEN_MAP.md](SCREEN_MAP.md). Shared record screens deliberately consolidate repeated ledger UI under `src/features/records/`; progress, members, meters, reminders and reports retain domain modules. See [ARCHITECTURE.md](ARCHITECTURE.md).
+Actual routes are listed in [SCREEN_MAP.md](../SCREEN_MAP.md). Shared record screens deliberately consolidate repeated ledger UI under `src/features/records/`; progress, members, meters, reminders and reports retain domain modules. See [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 ## Database and privileged operations
 
@@ -97,7 +97,7 @@ Stage 1's earlier passing checks are documented in [STAGE_1_HANDOFF.md](STAGE_1_
 
 The later source may contain typing, SQL, native integration or interaction defects because validation was intentionally deferred. Execute the documented QA matrix before relying on real shared/financial data. Prior dependency audit findings remain unresolved; review compatible updates without force-downgrading Expo.
 
-The backend project, all migrations, verified Google/email provider configuration, signing/EAS setup, retention/legal/support information, anonymization-job deployment and Play Console release still require operator configuration. See [EXTERNAL_SETUP_AND_RELEASE.md](EXTERNAL_SETUP_AND_RELEASE.md). No credentials or signed release were fabricated.
+The backend project, all migrations, verified Google/email provider configuration, signing/EAS setup, retention/legal/support information, anonymization-job deployment and Play Console release still require operator configuration. See [EXTERNAL_SETUP_AND_RELEASE.md](../EXTERNAL_SETUP_AND_RELEASE.md). No credentials or signed release were fabricated.
 
 Photo/file uploads, OCR, GPS/telematics, Hindi translations, payments and legal vehicle-title transfer remain explicitly outside the supplied Phase 1 scope. Document metadata is not proof of legal validity. Background execution and notification delivery are subject to Android limits.
 
@@ -105,7 +105,7 @@ Photo/file uploads, OCR, GPS/telematics, Hindi translations, payments and legal 
 
 Install the lockfile dependencies and start Expo. Open sign-in in a debug build and choose Continue in development mode, then create a vehicle to exercise local workflows. Rebuild the native development client after adding DateTimePicker, Print or Sharing. This is a development entry path, not a claim that the current source has been smoke-tested.
 
-For real data, follow [LOCAL_SETUP.md](LOCAL_SETUP.md). When testing is resumed, use [QA_TEST_MATRIX.md](QA_TEST_MATRIX.md) and [FEATURE_ACCEPTANCE_MATRIX.md](FEATURE_ACCEPTANCE_MATRIX.md), correct any discovered defects, then produce a fresh device/release handoff with actual command evidence.
+For real data, follow [LOCAL_SETUP.md](LOCAL_SETUP.md). When testing is resumed, use [QA_TEST_MATRIX.md](../QA_TEST_MATRIX.md) and [FEATURE_ACCEPTANCE_MATRIX.md](../FEATURE_ACCEPTANCE_MATRIX.md), correct any discovered defects, then produce a fresh device/release handoff with actual command evidence.
 
 ## Migration syntax recovery — 2026-10-21
 

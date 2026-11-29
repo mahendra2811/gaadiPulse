@@ -6,7 +6,7 @@ Updated 2026-11-29. This is a source/release checklist, not a live incident feed
   Supabase. The hosted Owner/Pilot/revoked/outside matrix and scoped-RPC grants
   were checked transactionally; the temporary revocation rolled back. A 200k
   synthetic planner test is not a substitute for production-scale performance
-  measurements. See `STAGE_6_HANDOFF.md`.
+  measurements. See `archieve/STAGE_6_HANDOFF.md`.
 - Raw Postgres migration connectivity is IPv6-only and `pg_dump`/Docker is not
   available in every workspace. The linked SQL query path was used for this
   migration chain; future schema releases need a recoverable backup and the

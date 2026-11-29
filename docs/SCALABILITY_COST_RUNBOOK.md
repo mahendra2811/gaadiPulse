@@ -28,7 +28,7 @@
       forecasted user growth; include reminder worker batch size and retry behavior.
 - [ ] Calculate monthly infrastructure cost per monthly active account using
       actual provider invoices and active-account counts. Installation-scoped
-      opt-in analytics is not an account identifier and must not be relabeled as
+      anonymous installation analytics is not an account identifier and must not be relabeled as
       account MAU.
 - [ ] Reassess indexes, scheduled work, compute tier and scaling after capturing
       query plans and production/staging measurements.

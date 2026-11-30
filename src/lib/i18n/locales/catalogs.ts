@@ -4,6 +4,7 @@ import catalog2 from "./bn.json";
 import catalog4 from "./de.json";
 import catalog5 from "./doi.json";
 import catalog6 from "./en.json";
+import catalog45 from "./en-US.json";
 import catalog7 from "./es.json";
 import catalog8 from "./fa.json";
 import catalog9 from "./fil.json";
@@ -49,6 +50,7 @@ export const importedCatalogs = {
   "de.json": catalog4,
   "doi.json": catalog5,
   "en.json": catalog6,
+  "en-US.json": catalog45,
   "es.json": catalog7,
   "fa.json": catalog8,
   "fil.json": catalog9,

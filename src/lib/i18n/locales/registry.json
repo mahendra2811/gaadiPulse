@@ -6,6 +6,13 @@
     "status": "complete",
     "englishName": "English"
   },
+  "en-US": {
+    "file": "en-US.json",
+    "nativeName": "English (US)",
+    "direction": "ltr",
+    "status": "partial",
+    "englishName": "English (United States)"
+  },
   "ar-SA": {
     "file": "ar.json",
     "nativeName": "العربية",

@@ -17,7 +17,7 @@ const config: ExpoConfig = {
     fallbackToCacheTimeout: 0,
   },
   scheme: "gaadipulse",
-  version: "2.0.0",
+  version: "3.0.0",
   orientation: "default",
   userInterfaceStyle: "automatic",
   icon: "./assets/brand/generated/app-icon.png",

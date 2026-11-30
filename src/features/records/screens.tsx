@@ -283,9 +283,37 @@ export function RecordsList({
     permissions.data?.["expenses.read"] === true,
     {
       start:
-        permissions.data?.owner === false || period === "all"
-          ? null
-          : periodStart(period, v?.timezone ?? "Asia/Kolkata"),
+          fromDate ||
+          (permissions.data?.owner === false || period === "all"
+            ? null
+            : periodStart(period, v?.timezone ?? "Asia/Kolkata")),
+        end: toDate || null,
+        min: minimumAmount
+          ? (() => {
+              try {
+                return parseMinorUnits(
+                  minimumAmount,
+                  v?.default_currency_code ?? "INR",
+                  true
+                );
+              } catch {
+                return null;
+              }
+            })()
+          : null,
+        max: maximumAmount
+          ? (() => {
+              try {
+                return parseMinorUnits(
+                  maximumAmount,
+                  v?.default_currency_code ?? "INR",
+                  true
+                );
+              } catch {
+                return null;
+              }
+            })()
+          : null,
       search,
       status: statusFilter,
       timezone: v?.timezone ?? "Asia/Kolkata",
@@ -331,7 +359,7 @@ export function RecordsList({
           now
         )) &&
       (statusFilter === "ALL" || row.status === statusFilter) &&
-      (kind !== "fuel" ||
+      (!(kind === "fuel" || kind === "expenses") ||
         ((!fromDate ||
           dateInZone(new Date(String(row.payload.event_at)), v?.timezone ?? "Asia/Kolkata") >=
             fromDate) &&
@@ -448,6 +476,8 @@ export function RecordsList({
               value={period}
               onChange={(value) => {
                 setPeriod(value);
+                setFromDate("");
+                setToDate("");
                 setLimit(30);
               }}
             />
@@ -476,7 +506,7 @@ export function RecordsList({
           </View>
           <Expandable expanded={showFilters}>
             <View style={{ gap: 10 }}>
-              {kind === "fuel" && (
+              {(kind === "fuel" || kind === "expenses") && (
                 <>
                   <DateTimeInput
                     mode="date"
@@ -527,6 +557,7 @@ export function RecordsList({
                       setToDate("");
                       setMinimumAmount("");
                       setMaximumAmount("");
+                      setPeriod(permissions.data?.owner === false ? "all" : "month");
                       setLimit(30);
                     }}
                   />

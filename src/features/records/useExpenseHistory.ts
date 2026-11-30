@@ -22,6 +22,9 @@ type ExpenseRpcPage = {
 };
 export type ExpenseFilters = {
   start: string | null;
+  end: string | null;
+  min: number | null;
+  max: number | null;
   search: string;
   status: string;
   timezone: string;
@@ -53,6 +56,9 @@ function pageFromLegacy(
       return (
         row.status !== "ARCHIVED" &&
         (!filters.start || date >= filters.start) &&
+        (!filters.end || date <= filters.end) &&
+        (filters.min === null || recordMinorAmount(row.payload) >= filters.min) &&
+        (filters.max === null || recordMinorAmount(row.payload) <= filters.max) &&
         (filters.status === "ALL" || row.status === filters.status) &&
         haystack.includes(filters.search.toLowerCase())
       );
@@ -120,9 +126,12 @@ export function useExpenseHistory(
           pageParam
         );
       }
-      let request = client().rpc("expense_history_page", {
+      let request = client().rpc("expense_history_filtered_page", {
         p_vehicle: vehicle!.id,
         p_start: filters.start,
+        p_end: filters.end,
+        p_min: filters.min,
+        p_max: filters.max,
         p_status: filters.status,
         p_search: filters.search,
         p_before_created_at: pageParam?.created_at ?? null,

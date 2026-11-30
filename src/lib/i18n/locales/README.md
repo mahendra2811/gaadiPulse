@@ -15,7 +15,7 @@ Record only `en.json` edits in [`changes.md`](changes.md), using a concise
 field/key label and a status such as “changed,” “updated,” or “removed.” Do not
 log README, registry, code, or other catalog changes there.
 
-This directory contains 43 catalogs: English plus 42 non-English languages. All 43 are available in onboarding and Settings. `en.json` is the source of truth. A locale whose catalog is unfinished remains selectable but displays English for missing or blank translations until that language is completed. The checkboxes below track verified catalog completion, not whether a language can be selected.
+This directory contains 44 catalogs: two English regional catalogs plus 42 non-English languages. All 44 are available in onboarding and Settings. `en.json` (English India) is the canonical source of app-authored English; `en-US.json` supplies US regional wording and formatting metadata. A locale whose catalog is unfinished remains selectable but displays English for missing or blank translations until that language is completed. The checkboxes below track verified catalog completion, not whether a language can be selected.
 
 | Done | Language | Locale | File | Status |
 | ---- | -------------------- | ------ | ---------- | -------------------------------------------- |
@@ -26,6 +26,7 @@ This directory contains 43 catalogs: English plus 42 non-English languages. All 
 | [ ] | Dogri | doi-IN | `doi.json` | 1,452 populated; partial, review pending |
 | [ ] | Dutch | nl-NL | `nl.json` | 1,452 populated; partial, review pending |
 | [x] | English (India) | en-IN | `en.json` | Complete canonical source; grouped by domain |
+| [ ] | English (United States) | en-US | `en-US.json` | US spelling and terminology; partial, review pending |
 | [ ] | Filipino | fil-PH | `fil.json` | 1,452 populated; partial, review pending |
 | [ ] | French | fr-FR | `fr.json` | 1,452 populated; partial, review pending |
 | [ ] | German | de-DE | `de.json` | 1,452 populated; partial, review pending |
@@ -63,7 +64,7 @@ This directory contains 43 catalogs: English plus 42 non-English languages. All 
 | [ ] | Urdu | ur-PK | `ur.json` | 1,452 populated; partial, review pending |
 | [ ] | Vietnamese | vi-VN | `vi.json` | 1,452 populated; partial, review pending |
 
-`en.json` is the only source catalog for app-authored English copy. `registry.json` is the authoritative registry for all 43 options; `../i18n.ts`, profile validation, `LocaleField`, Expo's native locale list, and the additive supported-locales migrations use those codes. English (`en-IN`) is the default and fallback. Any blank or missing value resolves to English, including while a locale is being translated. The onboarding and Settings picker is compact and searchable; each option shows its English language name followed by the native name in parentheses.
+`en.json` is the canonical source catalog for app-authored English copy. `registry.json` is the authoritative registry for all 44 options; `../i18n.ts`, profile validation, `LocaleField`, Expo's native locale list, and the additive supported-locales migrations use those codes. English India (`en-IN`) is the default and fallback. Any blank or missing value resolves to English India, including while a locale is being translated. The onboarding and Settings picker is compact and searchable; each option shows its English language name followed by the native name in parentheses.
 
 `registry.json` records each locale's catalog file, English and native names, direction, and translation status (`complete` or `partial`). Do not set a locale to `complete` until its catalog is fully translated and checked. Use `npm run i18n:check` for structural/placeholder validation and coverage reporting; `npm run i18n:check:complete` fails while any locale is partial.
 

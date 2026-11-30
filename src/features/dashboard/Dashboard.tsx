@@ -93,6 +93,9 @@ function DashboardContent({
     !!permissions.data?.["expenses.read"],
     {
       start: bounds.start,
+      end: null,
+      min: null,
+      max: null,
       search: "",
       status: "ALL",
       timezone,

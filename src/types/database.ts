@@ -280,6 +280,21 @@ export type Database = {
         };
         Returns: Json;
       };
+      expense_history_filtered_page: {
+        Args: {
+          p_vehicle: string;
+          p_start?: string | null;
+          p_end?: string | null;
+          p_min?: number | null;
+          p_max?: number | null;
+          p_status?: string | null;
+          p_search?: string;
+          p_before_created_at?: string | null;
+          p_before_id?: string | null;
+          p_limit?: number;
+        };
+        Returns: Json;
+      };
       submit_progress: {
         Args: {
           p_vehicle: string;

@@ -1,4 +1,5 @@
 import { PageSkeleton } from "@/src/components/ui/PageSkeleton";
+import { OverviewSkeleton } from "@/src/components/ui/OverviewSkeleton";
 import { LastUpdated } from "@/src/components/ui/LastUpdated";
 import { releaseFeatures } from "@/src/features/release/scope";
 import { useState } from "react";
@@ -238,7 +239,7 @@ function DashboardContent({
       .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at)) ??
     [];
   if (permissions.isPending && vehicle)
-    return <PageSkeleton shape="dashboard" />;
+    return <OverviewSkeleton kind="homeActions" />;
   const activityPending =
     (!!permissions.data?.["fuel.read"] && fuel.isPending && !fuel.error) ||
     (!!permissions.data?.["expenses.read"] &&

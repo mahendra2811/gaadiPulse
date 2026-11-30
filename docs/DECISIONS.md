@@ -389,3 +389,7 @@ Offer one Hybrid (petrol + electric) vehicle fuel profile and remove Plug-in hyb
 ### Branded startup loading state — 2026-11-30
 
 During initial sign-in restoration, profile loading and first-run routing, show the app icon with an indeterminate circular loader over a softened, data-free Home silhouette. Do not show the brief “Opening your garage” auth card or a generic row skeleton during startup. Keep error and retry states explicit. The loader follows actual pending work and has no artificial minimum duration or fabricated percentage; on reduced-motion devices the ring remains static.
+
+### Overview skeletons for Home and ledgers — 2026-11-30
+
+Use page-shaped, theme-aware skeletons for Home, Fuel/Charging and Expenses through their entry actions, with layout tokens recorded in `docs/OVERVIEW_SKELETONS.md`. Pulse placeholder bars only; leave card surfaces and gradients steady. Show the full skeleton only while the initial vehicle, access and permitted data needed for the first screen is pending. Reuse the real vehicle card when it has already loaded, and never leave a pending history skeleton visible for a user whose read permission is denied.

@@ -1,4 +1,5 @@
 import { PageSkeleton } from "@/src/components/ui/PageSkeleton";
+import { OverviewSkeleton } from "@/src/components/ui/OverviewSkeleton";
 import { trackAnalyticsEvent } from "@/src/features/analytics/analytics";
 import { releaseFeatures } from "@/src/features/release/scope";
 import { isPilotHistoryVisible } from "@/src/features/members/history";
@@ -325,6 +326,14 @@ export function RecordsList({
     permissions.data?.[
       kind === "progress" ? "progress.submit" : `${kind}.create`
     ];
+  const isLedger = kind === "fuel" || kind === "expenses";
+  const ledgerReadAllowed =
+    isLedger && permissions.data?.[`${kind}.read`] === true;
+  const overviewPending =
+    isLedger &&
+    ((active.isPending && !active.error) ||
+      (!!v && permissions.isPending && !permissions.error) ||
+      (!!v && ledgerReadAllowed && query.isPending && !query.error));
   const rows = filterRecords(
     query.data ?? [],
     permissions.data?.owner === false ? "all" : period,
@@ -420,8 +429,26 @@ export function RecordsList({
           retry={() => void permissions.refetch()}
         />
       )}
-      {active.error || permissions.error ? null : active.isPending ||
-        (!!v && permissions.isPending) ? (
+      {active.error || permissions.error ? null : overviewPending ? (
+        <OverviewSkeleton
+          kind={
+            kind === "expenses"
+              ? "expenses"
+              : v?.energy_type === "ELECTRIC"
+                ? "charging"
+                : "fuel"
+          }
+          showVehicle={!v}
+          pilot={v?.role === "PILOT"}
+          showSummary={!v || v.role === "OWNER"}
+          showAction={
+            !v ||
+            (permissions.isPending
+              ? !v.archived_at
+              : !!canCreate && !v.archived_at)
+          }
+        />
+      ) : active.isPending || (!!v && permissions.isPending) ? (
         <PageSkeleton shape="records" />
       ) : !v ? (
         <EmptyState title={r("noVehicle")} />
@@ -606,6 +633,8 @@ export function RecordsList({
               message={query.error.message}
               retry={() => void query.refetch()}
             />
+          ) : isLedger && !ledgerReadAllowed ? (
+            <AppText muted>{t("denied")}</AppText>
           ) : query.isPending ? (
             <PageSkeleton shape="rows" />
           ) : !rows.length ? (

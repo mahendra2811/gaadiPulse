@@ -1,5 +1,7 @@
 import { PageSkeleton } from "@/src/components/ui/PageSkeleton";
+import { OverviewSkeleton } from "@/src/components/ui/OverviewSkeleton";
 import { isPilotHistoryVisible } from "@/src/features/members/history";
+import { usePermissions } from "@/src/features/records/hooks";
 import { VehicleMembersSection } from "@/src/features/members/screens";
 import { useCurrentTime } from "@/src/hooks/useCurrentTime";
 import { SquareArtwork } from "@/src/components/ui/SquareArtwork";
@@ -499,6 +501,7 @@ export function Home() {
   const v = query.vehicle;
   const vehicleId = v?.id;
   const access = useVehicleAccess(v?.id);
+  const dashboardAccess = usePermissions(v?.id);
   const now = useCurrentTime();
   const readings = useLatestReadings(v?.id);
   const queryClient = useQueryClient();
@@ -542,15 +545,18 @@ export function Home() {
         v?.role !== "PILOT" ||
         isPilotHistoryVisible(reading.observed_at, v.timezone, now),
     );
+  const overviewPending =
+    query.isPending ||
+    (!!v &&
+      ((access.isPending && !access.error) ||
+        (dashboardAccess.isPending && !dashboardAccess.error) ||
+        (access.data?.metersRead === true &&
+          readings.isPending &&
+          !readings.error)));
   return (
     <Screen
       title={t("app")}
-      loading={
-        query.isPending ||
-        (!!v &&
-          (access.isPending ||
-            (access.data?.metersRead === true && readings.isPending)))
-      }
+      loading={overviewPending}
       onRefresh={() =>
         void Promise.all([
           query.refetch(),
@@ -671,8 +677,8 @@ export function Home() {
           message={query.error.message}
           retry={() => void query.refetch()}
         />
-      ) : query.isPending ? (
-        <PageSkeleton shape="home" />
+      ) : overviewPending ? (
+        <OverviewSkeleton kind="home" pilot={v?.role === "PILOT"} />
       ) : v ? (
         <>
           <SectionHeading

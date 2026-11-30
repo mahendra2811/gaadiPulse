@@ -1,5 +1,5 @@
 import enCatalog from "./i18n/locales/en.json";
-import hiCatalog from "./i18n/locales/hi.json";
+import { importedCatalogs } from "./i18n/locales/catalogs";
 import localeRegistry from "./i18n/locales/registry.json";
 
 export const en = enCatalog;
@@ -26,9 +26,9 @@ export const localeOptions = Object.entries(localeRegistry).map(
   }),
 );
 const localeCatalogs = Object.fromEntries(
-  Object.keys(localeRegistry).map((code) => [
+  Object.entries(localeRegistry).map(([code, metadata]) => [
     code,
-    code === "hi-IN" ? hiCatalog : enCatalog,
+    importedCatalogs[metadata.file as keyof typeof importedCatalogs],
   ]),
 ) as unknown as Record<SupportedLocale, Readonly<Record<string, unknown>>>;
 

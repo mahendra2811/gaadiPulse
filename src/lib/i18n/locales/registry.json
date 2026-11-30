@@ -27,13 +27,6 @@
     "status": "partial",
     "englishName": "Bengali"
   },
-  "brx-IN": {
-    "file": "brx.json",
-    "nativeName": "बर’",
-    "direction": "ltr",
-    "status": "partial",
-    "englishName": "Bodo"
-  },
   "de-DE": {
     "file": "de.json",
     "nativeName": "Deutsch",
@@ -138,13 +131,6 @@
     "direction": "ltr",
     "status": "partial",
     "englishName": "Konkani"
-  },
-  "ks-IN": {
-    "file": "ks.json",
-    "nativeName": "कॉशुर",
-    "direction": "rtl",
-    "status": "partial",
-    "englishName": "Kashmiri"
   },
   "mai-IN": {
     "file": "mai.json",

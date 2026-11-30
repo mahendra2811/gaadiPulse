@@ -300,6 +300,10 @@ Keep translation JSON structured with the same domain sections and keys across l
 
 Expose the complete current 45-language list in onboarding and Settings from the shared locale registry and shared `LocaleField`. Use `en.json` as the source of truth; a selected locale uses its own non-empty translated values and falls back to the matching English value for blank/missing values. The additive supported-locales migration enables profile persistence. Selection does not imply translation completion: Hindi is complete, while Arabic, Assamese, Bengali, Bodo, Simplified Chinese, and the remaining 38 non-English catalogs are still pending and must remain marked partial in the README/registry. RTL metadata does not itself implement RTL layout.
 
+## Remove Bodo and Kashmiri locale support — 2026-11-30
+
+The active app locale registry now has 43 languages. Bodo (`brx-IN`) and Kashmiri (`ks-IN`) are removed from onboarding, Settings, Expo native locale configuration, runtime catalog imports, and profile validation. Their catalog files are deleted. The additive database migration maps existing profiles using either locale to English and removes both locale rows from `supported_locales`; historical migrations remain unchanged.
+
 ## 2026-11-28 — Meter history refresh after save
 
 The meter history screen and record form now share the `[userId, vehicleId, "observations"]` TanStack Query key. After a successful new meter-reading save, the form invalidates and awaits active observation-query refresh before showing success and navigating back, so the latest saved reading appears immediately in history. Other record saves retain background invalidation behavior. No schema or user data changes.

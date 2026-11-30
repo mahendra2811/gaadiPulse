@@ -17,7 +17,7 @@ describe("locale registry and fallback", () => {
     expect(localeOptions.map((option) => option.code)).toEqual(
       supportedLocales,
     );
-    expect(supportedLocales).toHaveLength(45);
+    expect(supportedLocales).toHaveLength(43);
     expect(localeOptions.map((option) => option.nativeName)).toContain(
       "简体中文",
     );
@@ -27,20 +27,19 @@ describe("locale registry and fallback", () => {
     expect(t("languageSearch")).toBe("Search languages");
     setLocale("ar-SA");
     expect(t("languageNoResults")).toBe("No languages match your search.");
-    expect(localeOptions.map((option) => option.code)).toContain("brx-IN");
+    expect(localeOptions.map((option) => option.code)).not.toContain("brx-IN");
+    expect(localeOptions.map((option) => option.code)).not.toContain("ks-IN");
   });
 
-  it("uses Hindi translations and English for every other locale", () => {
+  it("uses each enabled locale catalog", () => {
     setLocale("hi-IN");
     expect(t("language")).toBe("भाषा");
     expect(t("deletionContactBody")).toBe(
       "खाता हटाने या गोपनीयता से जुड़े सवालों के लिए ऐप ऑपरेटर से संपर्क करें। अपना पासवर्ड या सत्यापन कोड न भेजें।",
     );
     setLocale("ar-SA");
-    expect(t("language")).toBe("Language");
+    expect(t("language")).toBe("اللغة");
     expect(getLocaleDirection()).toBe("rtl");
-    setLocale("brx-IN");
-    expect(t("language")).toBe("Language");
   });
 
   it("falls back to English for an unknown locale and unknown key", () => {

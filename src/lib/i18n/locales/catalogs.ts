@@ -1,7 +1,6 @@
 import catalog0 from "./ar.json";
 import catalog1 from "./as.json";
 import catalog2 from "./bn.json";
-import catalog3 from "./brx.json";
 import catalog4 from "./de.json";
 import catalog5 from "./doi.json";
 import catalog6 from "./en.json";
@@ -18,7 +17,6 @@ import catalog16 from "./ja.json";
 import catalog17 from "./kn.json";
 import catalog18 from "./ko.json";
 import catalog19 from "./kok.json";
-import catalog20 from "./ks.json";
 import catalog21 from "./mai.json";
 import catalog22 from "./ml.json";
 import catalog23 from "./mni.json";
@@ -48,7 +46,6 @@ export const importedCatalogs = {
   "ar.json": catalog0,
   "as.json": catalog1,
   "bn.json": catalog2,
-  "brx.json": catalog3,
   "de.json": catalog4,
   "doi.json": catalog5,
   "en.json": catalog6,
@@ -65,7 +62,6 @@ export const importedCatalogs = {
   "kn.json": catalog17,
   "ko.json": catalog18,
   "kok.json": catalog19,
-  "ks.json": catalog20,
   "mai.json": catalog21,
   "ml.json": catalog22,
   "mni.json": catalog23,

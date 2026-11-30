@@ -408,6 +408,7 @@ it("applies the linked project's missing migrations after its recorded versions"
       currency_column: string | null;
       archived_guard: number;
       active_locale_count: number;
+          removed_locale_count: number;
       arabic_direction: string | null;
       query_index_count: number;
       fuel_page_projects_needed_fields: boolean;
@@ -423,6 +424,7 @@ it("applies the linked project's missing migrations after its recorded versions"
       (select column_name from information_schema.columns where table_schema='public' and table_name='vehicles' and column_name='currency_code') as currency_column,
       (select count(*)::int from pg_trigger where tgrelid='public.expenses'::regclass and tgname='archived_expense_guard' and not tgisinternal) as archived_guard,
       (select count(*)::int from public.supported_locales where active) as active_locale_count,
+      (select count(*)::int from public.supported_locales where code in ('brx-IN','ks-IN')) as removed_locale_count,
       (select direction from public.supported_locales where code='ar-SA') as arabic_direction,
       (select count(*)::int from pg_indexes where schemaname='public' and indexname in (
         'fuel_vehicle_history_cursor','expense_vehicle_history_cursor',
@@ -447,7 +449,8 @@ it("applies the linked project's missing migrations after its recorded versions"
         "expense_history_page(uuid,date,text,text,timestamp with time zone,uuid,integer)",
       currency_column: "currency_code",
       archived_guard: 1,
-      active_locale_count: 45,
+      active_locale_count: 43,
+      removed_locale_count: 0,
       arabic_direction: "rtl",
       query_index_count: 14,
       fuel_page_projects_needed_fields: true,

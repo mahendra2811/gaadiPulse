@@ -6,14 +6,14 @@ By default, edit translation strings only in `en.json`. Do not add, change,
 reformat, regenerate, or remove content in any other locale file unless the
 user explicitly names the language or file to change. An explicit request for
 one language authorizes only that language's catalog. `README.md` and
-`changes.md` may also be updated for locale documentation and change tracking;
+`changes.md` is only for concise field/key entries when `en.json` changes;
 all other files in this directory, including `hi.json`, other catalogs,
 `registry.json`, and `catalogs.ts`, remain unchanged unless separately
 authorized. All unfinished locale strings resolve to English at runtime.
 
-Record locale edits in [`changes.md`](changes.md) using a concise field/key
-label and a status such as “changed” or “updated.” Do not include detailed
-descriptions of the changes.
+Record only `en.json` edits in [`changes.md`](changes.md), using a concise
+field/key label and a status such as “changed,” “updated,” or “removed.” Do not
+log README, registry, code, or other catalog changes there.
 
 This directory contains 43 catalogs: English plus 42 non-English languages. All 43 are available in onboarding and Settings. `en.json` is the source of truth. A locale whose catalog is unfinished remains selectable but displays English for missing or blank translations until that language is completed. The checkboxes below track verified catalog completion, not whether a language can be selected.
 
@@ -100,8 +100,9 @@ loaded by the app.
 3. Other locales may use runtime English fallback for missing keys. Do not edit
    catalogs just to add blank placeholders. Complete catalogs must contain all
    keys and have no blank translations.
-4. Record the changed field/key in `changes.md` with a brief “changed” or
-   “updated” status. Run the applicable i18n checks when validation is requested.
+4. Record the changed field/key in `changes.md` with a brief status. The log is
+   only for edits made in `en.json`. Run the applicable i18n checks when
+   validation is requested.
 
 ### Add, enable, disable, or remove a locale
 

@@ -18,7 +18,7 @@ You are implementing a real app. Begin by reading `PROJECT_REFERENCE.md`, `docs/
 - In `src/lib/i18n/locales/`, only `en.json` may be edited by default. Do not edit, translate, reformat, regenerate, or otherwise modify any other locale file unless the user explicitly names the file or language to change.
 - `README.md` and `changes.md` may be edited for locale documentation and the concise change log. All other files in this directory, including `hi.json`, other language catalogs, `registry.json`, and `catalogs.ts`, must remain unchanged unless separately authorized.
 - When a non-English language is explicitly authorized, change only its specifically authorized catalog; this is not permission to change other locale files.
-- Record locale edits in `src/lib/i18n/locales/changes.md` with a brief field/key label and an indication that it was changed or updated. Do not put detailed change descriptions there.
+- Record only changes made in `src/lib/i18n/locales/en.json` in `src/lib/i18n/locales/changes.md`, using a brief field/key label and a status such as changed, updated, or removed. Do not log README, registry, code, or other catalog changes there.
 - Read `src/lib/i18n/locales/README.md` before locale work; keep this rule consistent there.
 
 ## Architectural organization

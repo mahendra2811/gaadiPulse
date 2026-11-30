@@ -10,53 +10,82 @@ build and deployed services.
 
 `GaadiPulse: Vehicle Logbook`
 
-**Short description — 68/80 characters**
+**Short description — 77/80 characters**
 
-`Track vehicle fuel, expenses, readings and reminders in one logbook.`
+`Fuel log, vehicle expenses, mileage and maintenance reminders in one app.`
 
 **Full description**
 
-Keep the records for every vehicle in one place.
+Keep every vehicle's fuel, expenses and service records together with GaadiPulse,
+the vehicle logbook and expense tracker for cars, bikes and work vehicles.
 
-GaadiPulse is a vehicle logbook for owners and teams who want to organize fuel
-and charging entries, expenses, meter readings and important dates by vehicle.
-Use it for a personal car or bike, or manage several vehicles with authorized
-drivers.
+Track fuel and supported charging purchases, vehicle expenses, odometer readings,
+engine hours, maintenance schedules and important document dates. Use one vehicle
+management app for your personal garage or keep organized records for vehicles
+shared with authorized drivers.
 
-WITH GAADIPULSE, YOU CAN
+FUEL LOG AND MILEAGE RECORDS
 
-• Create a garage for cars, bikes, trucks, tractors and supported machinery.
-• Record fuel or charging purchases with quantity, amount and optional meter
-readings.
-• Keep service, repair, insurance, parking, toll and other vehicle expenses in
-the relevant vehicle history.
-• Add dated kilometre or operating-hour readings when you have them.
-• Set reminders for vehicle documents and other important dates.
-• Give an authorized Pilot access to selected vehicles and actions.
-• Review permitted records in Insights and export PDF summaries or CSV ledgers.
+• Log petrol, diesel and supported charging purchases with quantity, price and
+  total cost.
+• Record full or partial fuel fills and add an odometer or engine-hour reading
+  when available.
+• Review fuel history and measured mileage or efficiency when entries provide a
+  valid interval.
+• Keep fuel costs with the correct vehicle's history.
 
-Each vehicle has its own history. Owners control Pilot access for each vehicle.
-Reports and summaries reflect information entered by authorized users.
+VEHICLE EXPENSE TRACKER
 
-Mileage or fuel-efficiency results are shown only when the recorded readings and
-fuel entries support a valid interval. Fuel purchased is not automatically the
-same as fuel consumed. Document details are personal records; GaadiPulse does
-not verify documents with government or insurer databases.
+• Record servicing, repairs, spare parts, tyres, batteries, insurance, loan
+  payments, tolls, parking, permits, taxes, washing and other costs.
+• Organize car expenses, bike expenses and work-vehicle costs by category.
+• Review spending history and compare fuel and other recorded costs over time.
 
-GaadiPulse requires an internet connection for signed-in account records. Create
-an account or sign in to get started, then add a vehicle and enter its records.
+VEHICLE MAINTENANCE AND DOCUMENT REMINDERS
+
+• Set reminders for service, insurance renewal, vehicle documents and other
+  important dates.
+• Keep document details and expiry dates with the vehicle record.
+• Review maintenance and vehicle history in one place.
+
+GARAGE FOR MULTIPLE VEHICLES
+
+• Manage cars, motorcycles, scooters, trucks, tractors and supported machinery.
+• Keep a separate vehicle logbook and history for each vehicle.
+• Track kilometres, engine hours or both, depending on the vehicle.
+• Add readings when you record them; GaadiPulse does not invent missing data.
+
+OWNER AND DRIVER ACCESS
+
+• Owners can give authorized Pilots access to selected vehicles and actions.
+• Access and permitted records are managed separately for each vehicle.
+• Review records in Insights and export available PDF summaries or CSV ledgers.
+
+HONEST, RECORD-BASED INSIGHTS
+
+GaadiPulse reports the information entered by authorized users. Mileage and fuel
+efficiency appear only when fuel entries and meter readings support a valid
+measurement. Fuel purchased is not automatically the same as fuel consumed.
+GaadiPulse does not automatically track trips, GPS location or vehicle activity.
+
+Document details are personal records entered in the app. They are not verified
+with government or insurer databases. Signed-in account data requires an internet
+connection.
+
+Add a vehicle, record your first fill-up or expense, and keep your vehicle records
+organized with GaadiPulse.
 
 ## Search phrase groups to research in Play Console
 
 These are hypothesis groups, not verified ranking keywords. Use the Search
 acquisition report and user wording to prioritize.
 
-- Vehicle expense tracker; vehicle cost log; vehicle management app
-- Fuel log; petrol expense tracker; diesel expense log; EV charging log
-- Car expense tracker; bike expense tracker; truck expense tracker
-- Mileage log; odometer log; kilometre tracker; operating hours log
-- Vehicle service reminder; insurance/PUC expiry reminder
-- Fleet vehicle records; small fleet expense tracking; driver vehicle logbook
+- Vehicle management app; vehicle logbook; vehicle history
+- Vehicle expense tracker; car expense tracker; bike expense tracker
+- Fuel log; petrol expense tracker; diesel expense log; charging log
+- Mileage log; odometer log; kilometre tracker; engine-hour log
+- Vehicle maintenance reminder; service reminder; insurance renewal reminder
+- Multi-vehicle records; driver vehicle logbook; small fleet vehicle expenses
 
 Use “fleet” naturally only where it describes the customer's use case. Avoid
 claiming full fleet management, live fleet tracking, automatic trip tracking,
@@ -87,7 +116,7 @@ Audience-specific alternatives:
 
 - Personal owners: `#CarCare #BikeCare #VehicleExpenses #FuelLog #GaadiPulse`
 - Small operators: `#SmallFleet #FleetManagement #VehicleRecords #ExpenseTracking #GaadiPulse`
-- India-focused posts: `#IndianStartups #MadeInIndia #VehicleManagement #FleetManagement #GaadiPulse`
+- India-focused posts: `#IndianStartups #VehicleManagement #VehicleExpenses #GaadiPulse`
 
 Use `#MadeInIndia` only if the developer wants to make and substantiate that
 claim. Do not use hashtags as a substitute for a direct Play listing link. Use

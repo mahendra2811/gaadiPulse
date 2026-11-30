@@ -42,7 +42,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { useTheme } from "@/src/lib/theme";
+import { palettes, useTheme } from "@/src/lib/theme";
 import { t, type TranslationKey } from "@/src/lib/i18n";
 import Ionicons from "@expo/vector-icons/Ionicons";
 export type { ToastType } from "@/src/lib/toast";
@@ -429,6 +429,22 @@ const emptyVisuals = {
     background: "#FFE7E8",
   },
 } as const;
+const darkEmptyVisuals: Record<
+  keyof typeof emptyVisuals,
+  { color: string; background: string }
+> = {
+  garage: { color: "#8CE2BF", background: "#24483F" },
+  fuel: { color: "#AFC9FF", background: "#2B3F65" },
+  charging: { color: "#8CE2BF", background: "#24483F" },
+  expenses: { color: "#FFD498", background: "#4D3C29" },
+  meters: { color: "#9BE2E8", background: "#24444C" },
+  documents: { color: "#FFD498", background: "#4D3C29" },
+  reminders: { color: "#FFB6BD", background: "#51343B" },
+  progress: { color: "#D6BEFF", background: "#403752" },
+  search: { color: "#AFC9FF", background: "#2B3F65" },
+  offline: { color: "#AFC9FF", background: "#2B3F65" },
+  error: { color: "#FFB6BD", background: "#51343B" },
+};
 export function EmptyState({
   kind = "garage",
   title,
@@ -442,6 +458,7 @@ export function EmptyState({
 }) {
   const colors = useTheme();
   const visual = emptyVisuals[kind];
+  const tone = colors === palettes.dark ? darkEmptyVisuals[kind] : visual;
   return (
     <Card style={{ padding: 20, alignItems: "center", gap: 10 }}>
       <View
@@ -450,12 +467,12 @@ export function EmptyState({
           width: 56,
           height: 56,
           borderRadius: 18,
-          backgroundColor: visual.background,
+          backgroundColor: tone.background,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <Ionicons name={visual.icon} size={27} color={visual.color} />
+        <Ionicons name={visual.icon} size={27} color={tone.color} />
       </View>
       <Text
         accessibilityRole="header"

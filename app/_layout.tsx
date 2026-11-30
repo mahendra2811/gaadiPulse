@@ -6,7 +6,7 @@ import {
   keepsAuthenticatedAuthScreen,
   profileRedirect,
 } from "@/src/features/auth/routing";
-import { AppState, View, Appearance, Platform } from "react-native";
+import { AppState, View, Platform } from "react-native";
 import { AuthLayout } from "@/src/features/auth/AuthLayout";
 import { StartupLoader } from "@/src/components/ui/StartupLoader";
 import { useConnectivity } from "@/src/lib/connectivity";
@@ -21,14 +21,18 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
 import {
   SessionProvider,
   useSession,
   useAccountId,
 } from "@/src/features/auth/session";
 import { useProfile } from "@/src/features/auth/profile";
-import { ThemeContext } from "@/src/lib/theme";
+import { ThemeContext, useThemeMode } from "@/src/lib/theme";
+import {
+  ThemePreferenceProvider,
+  ThemedStatusBar,
+  useSetThemePreference,
+} from "@/src/lib/themePreference";
 import {
   ToastProvider,
   Screen,
@@ -134,6 +138,8 @@ function DeferredStartupTasks() {
   return <ReminderFeedback />;
 }
 function Routes() {
+  const savedTheme = useThemeMode();
+  const saveTheme = useSetThemePreference();
   useConnectivity();
   useMembershipUpdates();
   useLocaleSubscription();
@@ -148,13 +154,8 @@ function Routes() {
     if (profile.data?.locale) setLocale(profile.data.locale);
   }, [profile.data?.locale]);
   useEffect(() => {
-    if (Platform.OS !== "web")
-      Appearance.setColorScheme(
-        profile.data?.theme === "system" || !profile.data?.theme
-          ? "unspecified"
-          : profile.data.theme,
-      );
-  }, [profile.data?.theme]);
+    if (profile.data?.theme) saveTheme(profile.data.theme);
+  }, [profile.data?.theme, saveTheme]);
   const router = useRouter();
   const segments = useSegments();
   const pathname = usePathname();
@@ -304,7 +305,7 @@ function Routes() {
     )
   )
     return (
-      <ThemeContext.Provider value={profile.data?.theme ?? "system"}>
+      <ThemeContext.Provider value={profile.data?.theme ?? savedTheme}>
         <Screen title={t("minimumVersionTitle")}>
           <AppText>
             {releasePolicy.data.minimum_version_message ||
@@ -319,7 +320,7 @@ function Routes() {
     );
   if (auth.loading && !auth.session && !auth.development)
     return (
-      <ThemeContext.Provider value="system">
+      <ThemeContext.Provider value={savedTheme}>
         <StartupLoader />
       </ThemeContext.Provider>
     );
@@ -340,7 +341,7 @@ function Routes() {
     !keepsAuthenticatedAuthScreen(pathname)
   )
     return (
-      <ThemeContext.Provider value="system">
+      <ThemeContext.Provider value={savedTheme}>
         <StartupLoader />
       </ThemeContext.Provider>
     );
@@ -350,7 +351,7 @@ function Routes() {
     !keepsAuthenticatedAuthScreen(pathname)
   )
     return (
-      <ThemeContext.Provider value="system">
+      <ThemeContext.Provider value={savedTheme}>
         <AuthLayout title={t("profile")} subtitle={t("profileLoadError")}>
           <ErrorState
             message={profile.error.message}
@@ -365,8 +366,7 @@ function Routes() {
       </ThemeContext.Provider>
     );
   return (
-    <ThemeContext.Provider value={profile.data?.theme ?? "system"}>
-      <StatusBar style="auto" />
+    <ThemeContext.Provider value={profile.data?.theme ?? savedTheme}>
       <ToastProvider>
         <AnalyticsCoordinator
           ready={
@@ -407,13 +407,16 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={query}>
-        <SessionProvider>
-          <ErrorBoundary>
-            <PopupBackground>
-              <Routes />
-            </PopupBackground>
-          </ErrorBoundary>
-        </SessionProvider>
+        <ThemePreferenceProvider>
+          <ThemedStatusBar />
+          <SessionProvider>
+            <ErrorBoundary>
+              <PopupBackground>
+                <Routes />
+              </PopupBackground>
+            </ErrorBoundary>
+          </SessionProvider>
+        </ThemePreferenceProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   );

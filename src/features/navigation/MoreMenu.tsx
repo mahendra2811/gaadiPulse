@@ -12,15 +12,13 @@ import {
   type IconName,
   type IconTone,
 } from "@/src/components/ui/premium";
-import { useTheme } from "@/src/lib/theme";
+import { palettes, useTheme } from "@/src/lib/theme";
 import { t } from "@/src/lib/i18n";
 import { r } from "@/src/features/records/copy";
-import { useSession } from "@/src/features/auth/session";
 export function MoreMenu({ navigate }: { navigate: (href: Href) => void }) {
   const active = useActiveVehicle();
   const access = usePermissions(active.vehicle?.id);
   const profile = useProfile();
-  const { development } = useSession();
   const c = useTheme();
   const record = (
     kind: string,
@@ -149,7 +147,7 @@ export function MoreMenu({ navigate }: { navigate: (href: Href) => void }) {
               width: 48,
               height: 48,
               borderRadius: 18,
-              backgroundColor: "#E5ECFF",
+              backgroundColor: c === palettes.dark ? "#2B3F65" : "#E5ECFF",
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -157,7 +155,7 @@ export function MoreMenu({ navigate }: { navigate: (href: Href) => void }) {
             <Ionicons
               name={profile.data?.avatar_icon ?? "person-circle"}
               size={28}
-              color="#3157BF"
+              color={c === palettes.dark ? "#AFC9FF" : "#3157BF"}
             />
           </View>
           <View style={{ flex: 1, gap: 3 }}>

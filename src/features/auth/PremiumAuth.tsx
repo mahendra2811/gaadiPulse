@@ -21,7 +21,6 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Svg, Path } from "react-native-svg";
 import { router } from "expo-router";
@@ -45,7 +44,6 @@ export function AuthShell({ children }: { children: ReactNode }) {
         style={{ flex: 1, backgroundColor: c.background }}
         edges={[]}
       >
-        <StatusBar style="dark" />
         <View
           style={{
             width: "100%",

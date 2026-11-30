@@ -393,3 +393,7 @@ During initial sign-in restoration, profile loading and first-run routing, show 
 ### Overview skeletons for Home and ledgers — 2026-11-30
 
 Use page-shaped, theme-aware skeletons for Home, Fuel/Charging and Expenses through their entry actions, with layout tokens recorded in `docs/OVERVIEW_SKELETONS.md`. Pulse placeholder bars only; leave card surfaces and gradients steady. Show the full skeleton only while the initial vehicle, access and permitted data needed for the first screen is pending. Reuse the real vehicle card when it has already loaded, and never leave a pending history skeleton visible for a user whose read permission is denied.
+
+Persist the last selected appearance locally so startup, signed-out auth routes, 404 and error screens retain it before or without a profile response. A loaded account profile remains authoritative and refreshes the local preference. Use one root status bar style based on the resolved app theme; only fixed brand gradients retain their chosen colors. Overview skeleton cards use page-specific tinted backgrounds in both light and dark themes.
+
+Use small WebP copies of the existing logo artwork for runtime headers, auth and the startup loader. The loader uses a circular, alpha-masked logo within the circular progress indicator. Keep the high-resolution PNG sources for native app icon and splash configuration; regenerate runtime assets with `npm run assets:logos` after changing the source artwork.

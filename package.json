@@ -80,6 +80,7 @@
     "i18n:check": "node scripts/check-locales.mjs",
     "i18n:check:required": "node scripts/check-locales.mjs --required",
     "i18n:check:complete": "node scripts/check-locales.mjs --strict",
+    "assets:logos": "node scripts/generate-runtime-logos.mjs",
     "test": "vitest run"
   },
   "private": true

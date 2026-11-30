@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReducedMotion } from "@/src/hooks/useReducedMotion";
 import { t } from "@/src/lib/i18n";
 import { useTheme } from "@/src/lib/theme";
+import { artwork } from "@/src/lib/assets";
 
 /** A data-free Home silhouette keeps the startup screen branded without exposing cached account data. */
 export function StartupLoader() {
@@ -150,7 +151,7 @@ export function StartupLoader() {
             style={{
               width: 116,
               height: 116,
-              borderRadius: 34,
+              borderRadius: 58,
               alignItems: "center",
               justifyContent: "center",
               backgroundColor: "#FFFFFF",
@@ -161,10 +162,10 @@ export function StartupLoader() {
             }}
           >
             <Image
-              source={require("@/assets/brand/generated/app-icon.png")}
+              source={artwork.logoCircle}
               resizeMode="contain"
               accessible={false}
-              style={{ width: 100, height: 100 }}
+              style={{ width: 116, height: 116, borderRadius: 58 }}
             />
           </View>
         </View>

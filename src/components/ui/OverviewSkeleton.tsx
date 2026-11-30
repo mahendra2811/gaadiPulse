@@ -23,6 +23,23 @@ export function OverviewSkeleton({
   pilot?: boolean;
 }) {
   const c = useTheme();
+  const dark = c === palettes.dark;
+  const tone =
+    kind === "expenses"
+      ? dark
+        ? { card: "#332B25", border: "#594630", bar: "#806344" }
+        : { card: "#FFF4E6", border: "#F3DFC1", bar: "#D9B986" }
+      : kind === "fuel"
+        ? dark
+          ? { card: "#203349", border: "#355475", bar: "#6687A7" }
+          : { card: "#EDF5FF", border: "#CFE1F6", bar: "#AAC6E4" }
+        : kind === "charging"
+          ? dark
+            ? { card: "#20383C", border: "#376064", bar: "#669698" }
+            : { card: "#EAF8F7", border: "#C8E9E5", bar: "#9CCDC9" }
+          : dark
+            ? { card: "#203A36", border: "#355B50", bar: "#62917F" }
+            : { card: "#EAF8F1", border: "#CBEADB", bar: "#A3D1B9" };
   const reduced = useReducedMotion();
   const [opacity] = useState(() => new Animated.Value(0.68));
   useEffect(() => {
@@ -83,9 +100,9 @@ export function OverviewSkeleton({
         }}
       >
         <View style={{ flex: 1, gap: 9 }}>
-          {bar("72%", 18, hero ? "#FFFFFF" : c.line)}
-          {bar("48%", 12, hero ? "#FFFFFF" : c.line)}
-          {bar("62%", 12, hero ? "#FFFFFF" : c.line)}
+          {bar("72%", 18, hero ? "#FFFFFF" : tone.bar)}
+          {bar("48%", 12, hero ? "#FFFFFF" : tone.bar)}
+          {bar("62%", 12, hero ? "#FFFFFF" : tone.bar)}
         </View>
         <View
           style={{
@@ -93,7 +110,7 @@ export function OverviewSkeleton({
             maxWidth: 120,
             aspectRatio: 1,
             borderRadius: 16,
-            backgroundColor: hero ? "#FFFFFF33" : c.background,
+            backgroundColor: hero ? "#FFFFFF33" : tone.border,
           }}
         />
       </View>
@@ -114,12 +131,12 @@ export function OverviewSkeleton({
             ? c === palettes.dark
               ? "#38577D"
               : "#C6D8F5"
-            : c.line,
+            : tone.border,
           backgroundColor: pilot
             ? c === palettes.dark
               ? "#1D304C"
               : "#EDF3FF"
-            : c.surface,
+            : tone.card,
         }}
       >
         {content}
@@ -138,8 +155,8 @@ export function OverviewSkeleton({
             padding: 14,
             borderRadius: 22,
             borderWidth: 1,
-            borderColor: c.line,
-            backgroundColor: c.surface,
+            borderColor: tone.border,
+            backgroundColor: tone.card,
             gap: 10,
           }}
         >
@@ -158,7 +175,7 @@ export function OverviewSkeleton({
                     : "#D9F5EB",
             }}
           />
-          {bar(item === 2 ? "72%" : "82%", 14)}
+          {bar(item === 2 ? "72%" : "82%", 14, tone.bar)}
         </View>
       ))}
     </View>
@@ -197,8 +214,8 @@ export function OverviewSkeleton({
               paddingVertical: 10,
               borderRadius: 20,
               borderWidth: 1,
-              borderColor: c.line,
-              backgroundColor: c.surface,
+              borderColor: tone.border,
+              backgroundColor: tone.card,
               gap: 20,
             }}
           >
@@ -210,8 +227,8 @@ export function OverviewSkeleton({
                   justifyContent: "space-between",
                 }}
               >
-                {bar("36%", 20)}
-                {bar("25%", 12)}
+                {bar("36%", 20, tone.bar)}
+                {bar("25%", 12, tone.bar)}
               </View>
             ))}
           </View>
@@ -250,13 +267,13 @@ export function OverviewSkeleton({
               minHeight: 56,
               borderRadius: 17,
               borderWidth: 1,
-              borderColor: c.line,
-              backgroundColor: c.surface,
+              borderColor: tone.border,
+              backgroundColor: tone.card,
               paddingHorizontal: 14,
               justifyContent: "center",
             }}
           >
-            {bar("45%", 15)}
+            {bar("45%", 15, tone.bar)}
           </View>
           {showSummary && (
             <View style={{ flexDirection: "row", gap: 8 }}>
@@ -267,9 +284,9 @@ export function OverviewSkeleton({
                     flex: 1,
                     height: 56,
                     borderRadius: 14,
-                    backgroundColor: c.surface,
+                    backgroundColor: tone.card,
                     borderWidth: 1,
-                    borderColor: c.line,
+                    borderColor: tone.border,
                   }}
                 />
               ))}

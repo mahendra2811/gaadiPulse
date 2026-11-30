@@ -14,7 +14,7 @@ These placeholders use the live page containers, theme tokens and card shapes. B
 | Owner summary | Label, amount and subtitle bars | `RecordSummary`: 24dp radius, 18dp inset; blue gradient for Fuel/Charging and amber for Expenses |
 | Search and period chips | 56dp surface search field and 56dp chips | `SearchField`: 17dp radius; `FilterChips`: 14dp radius, line border |
 
-The surrounding `Screen` keeps its real header, background and spacing: 20dp content padding on Home, 16dp on Fuel/Charging and Expenses. Placeholder bars use `line`; surface cards use `surface` and `line`; the Home hero, add button and record summaries use their existing gradient colors. If the vehicle role is already known, Pilot vehicle skeleton cards use the same blue treatment as the real Pilot cards. Light and dark themes follow `useTheme()`.
+The surrounding `Screen` keeps its real header, background and spacing: 20dp content padding on Home, 16dp on Fuel/Charging and Expenses. The Home hero, add button and record summaries use their existing gradient colors. Other placeholder cards use a restrained page tint, with matching borders and bars: mint for Home, blue for Fuel, teal for Charging, and amber for Expenses. Each tint has a dark-theme variant. If the vehicle role is already known, Pilot vehicle skeleton cards use the same blue treatment as the real Pilot cards. Light and dark themes follow `useTheme()`.
 
 ## When they appear
 

@@ -4,9 +4,9 @@ import {
 } from "@/assets/vehicle-subtypes";
 import { vehicleModelArtId } from "./vehicleModelMatch";
 export const artwork = {
-  logoWhiteBackground: require("../../assets/brand/generated/logo_white_background.png"),
-  logoCircle: require("../../assets/media/logo/new/05-circle-light.png"),
-  wordmarkDark: require("../../assets/media/logo/new/08-header-dark.png"),
+  logoWhiteBackground: require("../../assets/brand/runtime/logo-square.webp"),
+  logoCircle: require("../../assets/brand/runtime/logo-circle.webp"),
+  wordmarkDark: require("../../assets/brand/runtime/wordmark-dark.webp"),
 };
 export { VEHICLE_SUBTYPE_IMAGES as subtypeArtwork } from "@/assets/vehicle-subtypes";
 const modelArtwork = {

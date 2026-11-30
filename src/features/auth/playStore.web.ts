@@ -2,7 +2,16 @@ import * as Linking from "expo-linking";
 
 export const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.pooniya.gaadipulse";
-export const PLAY_REVIEW_URL = `${PLAY_STORE_URL}&showAllReviews=true`;
+export const PLAY_REVIEW_URL =
+  "https://play.google.com/store/apps/details?id=com.pooniya.gaadipulse&showAllReviews=true";
+export function playCampaignUrl(campaign: string) {
+  const referrer = new URLSearchParams({
+    utm_source: "gaadipulse_app",
+    utm_medium: "share",
+    utm_campaign: campaign,
+  });
+  return `${PLAY_STORE_URL}&referrer=${encodeURIComponent(referrer.toString())}`;
+}
 export const PLAY_UPDATE_VERSION = "1.0.7";
 export type PlayUpdateCheck = "unavailable" | "current" | "available";
 

@@ -26,23 +26,15 @@ import {
 import { setLocale, t } from "@/src/lib/i18n";
 import { LocaleField } from "./LocaleField";
 import { resolveTheme, useThemeMode, type ThemeMode } from "@/src/lib/theme";
-import {
-  Image,
-  Linking,
-  Pressable,
-  Share,
-  View,
-  Text,
-  useColorScheme,
-} from "react-native";
+import { Image, Linking, Pressable, Share, View, Text, useColorScheme } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme } from "@/src/lib/theme";
 import { artwork } from "@/src/lib/assets";
 import {
   checkAndStartPlayUpdate,
   openPlayStore,
-  PLAY_STORE_URL,
   PLAY_REVIEW_URL,
+  playCampaignUrl,
 } from "./playStore";
 export { MoreDrawerRoute as More } from "@/src/components/navigation/MoreDrawer";
 export function Settings() {
@@ -55,8 +47,7 @@ export function Settings() {
   const colors = useTheme();
   const [localeBusy, setLocaleBusy] = useState(false);
   const changeTheme = async (theme: ThemeMode) => {
-    if (!user || themeBusy || !profile.data || profile.data.theme === theme)
-      return;
+    if (!user || themeBusy || !profile.data || profile.data.theme === theme) return;
     setError("");
     setThemeBusy(true);
     try {
@@ -90,15 +81,9 @@ export function Settings() {
         <SectionHeading title={t("uiPreferences")} />
         <AppText>{t("appearance")}</AppText>
         {profile.error ? (
-          <ErrorState
-            message={profile.error.message}
-            retry={() => void profile.refetch()}
-          />
+          <ErrorState message={profile.error.message} retry={() => void profile.refetch()} />
         ) : (
-          <View
-            accessibilityRole="radiogroup"
-            style={{ flexDirection: "row", gap: 8 }}
-          >
+          <View accessibilityRole="radiogroup" style={{ flexDirection: "row", gap: 8 }}>
             {(
               [
                 ["system", t("themeSystem"), "phone-portrait-outline"],
@@ -126,29 +111,21 @@ export function Settings() {
                   paddingHorizontal: 6,
                   paddingVertical: 8,
                   borderWidth: profile.data?.theme === mode ? 2 : 1,
-                  borderColor:
-                    profile.data?.theme === mode ? colors.primary : colors.line,
+                  borderColor: profile.data?.theme === mode ? colors.primary : colors.line,
                   borderRadius: 12,
                   backgroundColor:
-                    profile.data?.theme === mode
-                      ? colors.background
-                      : colors.surface,
+                    profile.data?.theme === mode ? colors.background : colors.surface,
                 }}
               >
                 <Ionicons
                   name={icon}
                   size={20}
-                  color={
-                    profile.data?.theme === mode ? colors.primary : colors.muted
-                  }
+                  color={profile.data?.theme === mode ? colors.primary : colors.muted}
                 />
                 <Text
                   numberOfLines={1}
                   style={{
-                    color:
-                      profile.data?.theme === mode
-                        ? colors.primary
-                        : colors.ink,
+                    color: profile.data?.theme === mode ? colors.primary : colors.ink,
                     fontSize: 13,
                     fontWeight: profile.data?.theme === mode ? "700" : "500",
                   }}
@@ -180,7 +157,7 @@ export function Settings() {
                   queryClient.setQueryData([user, "profile"], {
                     ...profile.data,
                     locale,
-                  }),
+                  })
                 )
                 .catch((e) => {
                   setLocale(profile.data!.locale);
@@ -241,9 +218,7 @@ export function Profile() {
       const signupName = auth.session?.user.user_metadata?.full_name;
       setName(
         query.data.display_name ||
-          (typeof signupName === "string"
-            ? signupName.trim().slice(0, 120)
-            : ""),
+          (typeof signupName === "string" ? signupName.trim().slice(0, 120) : "")
       );
       setCountry(query.data.country_code);
       setAvatar(query.data.avatar_icon);
@@ -259,18 +234,16 @@ export function Profile() {
       name !== query.data.display_name ||
       timezone !== query.data.timezone);
   const isDirty = dirty;
-  const disablePrevention = usePreventRemove(
-    isDirty && !leaving,
-    ({ repeat }) =>
-      ConfirmDialog(
-        t("unsaved"),
-        t("discardUnsaved"),
-        () => {
-          setLeaving(true);
-          repeat();
-        },
-        { cancelLabel: t("keepEditing"), confirmLabel: t("leaveForm") },
-      ),
+  const disablePrevention = usePreventRemove(isDirty && !leaving, ({ repeat }) =>
+    ConfirmDialog(
+      t("unsaved"),
+      t("discardUnsaved"),
+      () => {
+        setLeaving(true);
+        repeat();
+      },
+      { cancelLabel: t("keepEditing"), confirmLabel: t("leaveForm") }
+    )
   );
   const save = async () => {
     setBusy(true);
@@ -297,13 +270,11 @@ export function Profile() {
         {
           display_name: name.trim(),
           ...(current.avatar_available ? { avatar_icon: avatar } : {}),
-          ...(country !== current.country_code
-            ? { country_code: country }
-            : {}),
+          ...(country !== current.country_code ? { country_code: country } : {}),
           theme: current.theme,
           timezone,
         },
-        auth.development,
+        auth.development
       );
       await qc.invalidateQueries({
         queryKey: [user, "profile"],
@@ -324,36 +295,18 @@ export function Profile() {
   const saveAction = (
     <AppButton
       label={t(firstSetup ? "continue" : "save")}
-      disabled={
-        busy || !initialized || query.isPending || !!query.error || !name.trim()
-      }
+      disabled={busy || !initialized || query.isPending || !!query.error || !name.trim()}
       onPress={() => void save()}
     />
   );
   const content = (
     <>
-      <ProfileIconPicker
-        value={avatar}
-        onChange={setAvatar}
-        disabled={busy || !initialized}
-      />
-      <InputField
-        label={t("name")}
-        required
-        maxLength={120}
-        value={name}
-        onChangeText={setName}
-      />
+      <ProfileIconPicker value={avatar} onChange={setAvatar} disabled={busy || !initialized} />
+      <InputField label={t("name")} required maxLength={120} value={name} onChangeText={setName} />
       {!auth.development && !!auth.session?.user.email && (
-        <InfoRows
-          items={[{ label: t("email"), value: auth.session.user.email }]}
-        />
+        <InfoRows items={[{ label: t("email"), value: auth.session.user.email }]} />
       )}
-      <CountryField
-        value={country}
-        onChange={setCountry}
-        disabled={busy || !initialized}
-      />
+      <CountryField value={country} onChange={setCountry} disabled={busy || !initialized} />
       <TimezoneField
         value={timezone}
         onChange={setTimezone}
@@ -361,10 +314,7 @@ export function Profile() {
         account
       />
       {query.error && (
-        <ErrorState
-          message={query.error.message}
-          retry={() => void query.refetch()}
-        />
+        <ErrorState message={query.error.message} retry={() => void query.refetch()} />
       )}
       {error && <ErrorState message={error} retry={() => setError("")} />}
     </>
@@ -380,12 +330,7 @@ export function Profile() {
       <SignOutButton />
     </AuthLayout>
   ) : (
-    <Screen
-      compact
-      title={t("profile")}
-      loading={query.isPending || busy}
-      action={saveAction}
-    >
+    <Screen compact title={t("profile")} loading={query.isPending || busy} action={saveAction}>
       {content}
     </Screen>
   );
@@ -396,9 +341,7 @@ export function About() {
   const toast = useToast();
   const sendFeedback = async () => {
     try {
-      await Linking.openURL(
-        "mailto:mahendrapuniya92@gmail.com?subject=GaadiPulse%20feedback",
-      );
+      await Linking.openURL("mailto:mahendrapuniya92@gmail.com?subject=GaadiPulse%20feedback");
     } catch {
       toast(t("feedbackUnavailable"), "warning");
     }
@@ -407,7 +350,7 @@ export function About() {
     try {
       await Share.share({
         title: t("app"),
-        message: `${t("app")} — ${t("tagline")}\n${PLAY_STORE_URL}`,
+        message: `${t("app")} — ${t("tagline")}\n${playCampaignUrl("about_share")}`,
       });
     } catch {
       toast(t("feedbackUnavailable"), "warning");
@@ -452,9 +395,7 @@ export function About() {
         <AppText large>{t("appSupportAndUpdates")}</AppText>
         <AppButton
           secondary
-          label={
-            checkingUpdates ? t("checkingForUpdates") : t("checkForUpdates")
-          }
+          label={checkingUpdates ? t("checkingForUpdates") : t("checkForUpdates")}
           disabled={checkingUpdates}
           onPress={() => void checkForUpdates()}
         />

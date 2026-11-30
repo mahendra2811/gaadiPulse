@@ -2,7 +2,7 @@
 
 ## Bundled application assets
 
-- `assets/vehicle-subtypes/` — 64 selectable transparent v3 subtype PNGs, transparent legacy-ID equivalents and fallback, static Metro registry, and the catalog consumed by the garage selector. Old v2 PNGs with baked-in backgrounds were removed.
+- `assets/vehicle-subtypes/` — 64 selectable transparent v3 subtype PNGs, transparent legacy-ID equivalents, a covered generic vehicle fallback for `other`, a static Metro registry, and the catalog consumed by the garage selector. Old v2 PNGs with baked-in backgrounds were removed.
 - `assets/vehicle-models/` — five optional unbranded make/model pictures, selected from vehicle make/model text.
 - `assets/media/all_vehicle.png` and `assets/images/auth/gaadipulse-auth-hero.png` — onboarding and sign-in artwork.
 - `assets/media/logo/new/` — logo source images used in the app and by the brand asset generator.

@@ -6,7 +6,7 @@ This folder is the installed subtype artwork source for the Add Vehicle picker a
 
 ## What is included
 
-- **64** selectable square **512 × 512 transparent PNG** structural subtype pictures. Seven saved legacy IDs map to matching transparent v3 pictures; `trailer` has a transparent standalone render and `other` has a transparent three-dot fallback. The old background-bearing v2 PNG files were removed.
+- **64** selectable square **512 × 512 transparent PNG** structural subtype pictures. Seven saved legacy IDs map to matching transparent v3 pictures; `trailer` has a transparent standalone render and `other` uses a covered generic vehicle so the image does not imply an exact subtype. Its 1254 × 1254 generated master is in `v3/masters/other.png`. The old background-bearing v2 PNG files were removed.
 - `index.ts`: **static** Expo/Metro-friendly asset registry using `require('./filename.png')`. Do not construct dynamic `require()` paths at runtime.
 - `vehicle-catalog.v3.json`: 64 visible structural subtype choices in the six persisted app categories and their meter suggestions. `vehicle-catalog.v2.json` remains for old saved subtype labels.
 

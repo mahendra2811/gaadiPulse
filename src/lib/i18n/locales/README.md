@@ -246,3 +246,48 @@ Incomplete catalogs are allowed during development only when their registry
 status is `partial`; they must be clearly described in Settings and must never
 be called complete or reviewed. English fallback is a recovery behavior, not a
 replacement for completing translations.
+
+
+1. Spanish — es.json (49 entries already translated)
+2. French — fr.json (49)
+3. Italian — it.json (49)
+4. German — de.json (49)
+5. Dutch — nl.json (49)
+6. Portuguese (Brazil) — pt.json
+7. Indonesian — id.json
+8. Malay — ms.json
+9. Filipino — fil.json
+10. Swahili — sw.json
+11. Vietnamese — vi.json
+12. Turkish — tr.json
+13. Swedish — sv.json
+14. Polish — pl.json
+15. Russian — ru.json
+16. Bengali — bn.json
+17. Nepali — ne.json
+18. Marathi — mr.json
+19. Gujarati — gu.json
+20. Punjabi — pa.json
+21. Assamese — as.json
+22. Odia — or.json
+23. Kannada — kn.json
+24. Telugu — te.json
+25. Tamil — ta.json
+26. Malayalam — ml.json
+27. Chinese (Simplified) — zh.json
+28. Japanese — ja.json
+29. Korean — ko.json
+30. Thai — th.json
+31. Arabic — ar.json
+32. Urdu — ur.json
+33. Persian — fa.json
+34. Hebrew — he.json
+35. Kashmiri — ks.json
+36. Konkani — kok.json
+37. Maithili — mai.json
+38. Dogri — doi.json
+39. Sanskrit — sa.json
+40. Bodo — brx.json
+41. Manipuri (Meitei) — mni.json
+42. Santali — sat.json
+43. Sindhi — sd.json

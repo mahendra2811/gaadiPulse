@@ -3,7 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { AppText, InputField } from "@/src/components/ui";
 import { getVehicleSubtypeImage } from "@/assets/vehicle-subtypes";
-import { VehicleChoiceGrid } from "./VehicleChoiceGrid";
+import { VehicleChoiceSection } from "./VehicleChoiceSection";
 import { t } from "@/src/lib/i18n";
 import { subtypeOptions, subtypeLabel } from "./subtypes";
 
@@ -14,7 +14,7 @@ export function VehicleSubtypeSelector({
   onDoublePress,
   disabled = false,
   compact = false,
-  showSearch = true,
+  showSearch = false,
 }: {
   category: string;
   value: string;
@@ -26,14 +26,10 @@ export function VehicleSubtypeSelector({
 }) {
   const [search, setSearch] = useState("");
   const options = subtypeOptions(category);
-  const manual =
-    value === "other" ||
-    (!!value && !options.some((item) => item.id === value));
+  const manual = value === "other" || (!!value && !options.some((item) => item.id === value));
   const term = search.trim().toLowerCase();
   const visible = options.filter((item) =>
-    term
-      ? `${subtypeLabel(item.id)} ${item.id}`.toLowerCase().includes(term)
-      : true,
+    term ? `${subtypeLabel(item.id)} ${item.id}`.toLowerCase().includes(term) : true
   );
   const sections = [...new Set(visible.map((item) => item.section || ""))];
   const grouped = sections.length > 2;
@@ -45,19 +41,11 @@ export function VehicleSubtypeSelector({
   };
   return (
     <View style={{ gap: 10 }}>
-      {showSearch && (
-        <SearchField
-          label={t("subtypeSearch")}
-          value={search}
-          onChange={setSearch}
-        />
-      )}
+      {showSearch && <SearchField label={t("subtypeSearch")} value={search} onChange={setSearch} />}
       {(grouped ? sections : [""]).map((section) => (
         <View key={section} style={{ gap: 8 }}>
-          {grouped && sectionKeys[section] && (
-            <AppText large>{t(sectionKeys[section])}</AppText>
-          )}
-          <VehicleChoiceGrid
+          <VehicleChoiceSection
+            title={grouped && sectionKeys[section] ? t(sectionKeys[section]) : undefined}
             options={visible
               .filter((item) => !grouped || (item.section || "") === section)
               .map((item) => ({

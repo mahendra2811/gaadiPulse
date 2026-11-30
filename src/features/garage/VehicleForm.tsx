@@ -14,6 +14,7 @@ import { DateTimeInput } from "@/src/components/ui/fields";
 import { YearPickerField } from "@/src/components/ui/YearPickerField";
 import { Popup } from "@/src/components/ui/Popup";
 import { VehicleSubtypeSelector } from "./VehicleSubtypeSelector";
+import { VehicleCategoryTabs } from "./VehicleCategoryTabs";
 import { useEffect, useRef, useState } from "react";
 import { BackHandler, Pressable, View, Text } from "react-native";
 import { router, useLocalSearchParams, usePreventRemove } from "expo-router";
@@ -21,26 +22,15 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import {
-  vehicleSchema,
-  categories,
-  meterModes,
-  defaultMeter,
-  type VehicleInput,
-} from "./schema";
+import { vehicleSchema, categories, meterModes, defaultMeter, type VehicleInput } from "./schema";
 import { useVehicles } from "./hooks";
 import { saveVehicle } from "./api";
 import { trackAnalyticsEvent } from "@/src/features/analytics/analytics";
 import { useSession, useAccountId } from "@/src/features/auth/session";
 import { useProfile } from "@/src/features/auth/profile";
 import { subtypeOptions, subtypeLabel } from "./subtypes";
-import { VehicleChoiceGrid } from "./VehicleChoiceGrid";
 import { WizardSteps } from "./WizardSteps";
-import {
-  GradientButton,
-  TextAction,
-  SectionHeading,
-} from "@/src/components/ui/premium";
+import { GradientButton, TextAction, SectionHeading } from "@/src/components/ui/premium";
 import { useTheme } from "@/src/lib/theme";
 import { vehicleArt, vehicleModelArt } from "@/src/lib/assets";
 import {
@@ -82,9 +72,9 @@ export default function VehicleForm() {
   const toast = useToast();
   const colors = useTheme();
   const [comingSoon, setComingSoon] = useState(false);
+  const [subtypeSelectionError, setSubtypeSelectionError] = useState(false);
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
-  const [pickerCategory, setPickerCategory] =
-    useState<VehicleInput["category"]>("two_wheeler");
+  const [pickerCategory, setPickerCategory] = useState<VehicleInput["category"]>("two_wheeler");
   const [pickerSubtype, setPickerSubtype] = useState("");
   const [step, setStep] = useState(0);
   const [additionalStep, setAdditionalStep] = useState<number | null>(null);
@@ -112,8 +102,7 @@ export default function VehicleForm() {
         ...initial,
         ...vehicle,
         registration_number: vehicle.registration_number ?? "",
-        model_year:
-          vehicle.model_year == null ? "" : String(vehicle.model_year),
+        model_year: vehicle.model_year == null ? "" : String(vehicle.model_year),
         observed_at: new Date().toISOString(),
       });
     else if (!id && profile.data) {
@@ -134,20 +123,17 @@ export default function VehicleForm() {
     profile.error,
     profile.data,
   ]);
-  const disablePrevention = usePreventRemove(
-    form.formState.isDirty && !allowExit,
-    ({ repeat }) => {
-      ConfirmDialog(
-        t("unsaved"),
-        t("unsavedBody"),
-        () => {
-          setAllowExit(true);
-          repeat();
-        },
-        { cancelLabel: t("keepEditing"), confirmLabel: t("leaveForm") },
-      );
-    },
-  );
+  const disablePrevention = usePreventRemove(form.formState.isDirty && !allowExit, ({ repeat }) => {
+    ConfirmDialog(
+      t("unsaved"),
+      t("unsavedBody"),
+      () => {
+        setAllowExit(true);
+        repeat();
+      },
+      { cancelLabel: t("keepEditing"), confirmLabel: t("leaveForm") }
+    );
+  });
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (step > 0) {
@@ -158,12 +144,7 @@ export default function VehicleForm() {
     });
     return () => sub.remove();
   }, [step]);
-  const field = (
-    name: keyof VehicleInput,
-    label: string,
-    numeric = false,
-    showOptional = true,
-  ) => (
+  const field = (name: keyof VehicleInput, label: string, numeric = false, showOptional = true) => (
     <Controller
       key={name}
       control={form.control}
@@ -184,9 +165,7 @@ export default function VehicleForm() {
             value={String(value ?? "")}
             onChangeText={(text) =>
               onChange(
-                name === "registration_number"
-                  ? text.replace(/\s+/g, "").toUpperCase()
-                  : text,
+                name === "registration_number" ? text.replace(/\s+/g, "").toUpperCase() : text
               )
             }
             optional={showOptional}
@@ -220,12 +199,7 @@ export default function VehicleForm() {
             setComingSoon(true);
             return;
           }
-          if (
-            id &&
-            !allowedMeterModes(input.category, input.subtype).includes(
-              input.meter_mode,
-            )
-          ) {
+          if (id && !allowedMeterModes(input.category, input.subtype).includes(input.meter_mode)) {
             form.setError("meter_mode", { message: t("chooseAllowedMeter") });
             setError(t("chooseAllowedMeter"));
             return;
@@ -233,13 +207,7 @@ export default function VehicleForm() {
           setBusy(true);
           setError("");
           try {
-            await saveVehicle(
-              input,
-              operation,
-              id,
-              vehicle?.updated_at,
-              development,
-            );
+            await saveVehicle(input, operation, id, vehicle?.updated_at, development);
             if (!id && !development) {
               trackAnalyticsEvent("vehicle_created");
               trackAnalyticsEvent("form_completed", { feature: "garage" });
@@ -260,8 +228,8 @@ export default function VehicleForm() {
           setError(
             Object.values(errors)
               .map((e) => e?.message)
-              .join("\n"),
-          ),
+              .join("\n")
+          )
       )();
     } finally {
       savingRef.current = false;
@@ -277,16 +245,13 @@ export default function VehicleForm() {
       await submit();
       return;
     }
+    if (step === 0 && !id && !values.subtype) {
+      setSubtypeSelectionError(true);
+      return;
+    }
     const fields: (keyof VehicleInput)[][] = [
       ["category"],
-      [
-        "brand",
-        "model",
-        "nickname",
-        "registration_number",
-        "energy_type",
-        "timezone",
-      ],
+      ["brand", "model", "nickname", "registration_number", "energy_type", "timezone"],
       ["meter_mode", ...(!id ? (["km", "hours", "observed_at"] as const) : [])],
       [],
     ];
@@ -303,12 +268,7 @@ export default function VehicleForm() {
     agricultural: "tractor",
     heavy_machinery: "excavator",
   };
-  const titles = [
-    t("categoryStep"),
-    t("modelStep"),
-    t("meterStep"),
-    t("reviewStep"),
-  ];
+  const titles = [t("categoryStep"), t("modelStep"), t("meterStep"), t("reviewStep")];
   const timezoneField = (
     <TimezoneField
       value={values.timezone}
@@ -325,19 +285,14 @@ export default function VehicleForm() {
   const fuelOptions = allowedFuelTypes(values.energy_type)
     .map(
       (fuel) =>
-        `${t(fuel)} (${fuelUnit(fuel) === "KWH" ? "kWh" : fuelUnit(fuel) === "KG" ? "kg" : "L"})`,
+        `${t(fuel)} (${fuelUnit(fuel) === "KWH" ? "kWh" : fuelUnit(fuel) === "KG" ? "kg" : "L"})`
     )
     .join(", ");
   const fuelHelp = (
     <View style={{ gap: 6 }}>
-      <AppText muted>
-        {t("vehicleFuelEntries").replace("{fuels}", fuelOptions)}
-      </AppText>
-      {values.energy_type === "OTHER" && (
-        <AppText muted>{t("vehicleFuelOtherHelp")}</AppText>
-      )}
-      {(values.energy_type === "HYBRID" ||
-        values.energy_type === "PLUGIN_HYBRID") && (
+      <AppText muted>{t("vehicleFuelEntries").replace("{fuels}", fuelOptions)}</AppText>
+      {values.energy_type === "OTHER" && <AppText muted>{t("vehicleFuelOtherHelp")}</AppText>}
+      {(values.energy_type === "HYBRID" || values.energy_type === "PLUGIN_HYBRID") && (
         <AppText muted>{t("fuelHybridHelp")}</AppText>
       )}
       {id && <AppText muted>{t("vehicleFuelChangeHelp")}</AppText>}
@@ -351,8 +306,7 @@ export default function VehicleForm() {
       if (clearHours) form.setValue("hours", "", { shouldDirty: true });
       form.setValue("meter_mode", mode, { shouldDirty: true });
     };
-    if (clearKm || clearHours)
-      ConfirmDialog(t("meterStep"), t("meterModeClearHelp"), apply);
+    if (clearKm || clearHours) ConfirmDialog(t("meterStep"), t("meterModeClearHelp"), apply);
     else apply();
   };
   const openImagePicker = () => {
@@ -369,38 +323,24 @@ export default function VehicleForm() {
       shouldDirty: true,
       shouldValidate: true,
     });
-    if (
-      !allowedMeterModes(pickerCategory, selectedSubtype).includes(
-        values.meter_mode,
-      )
-    ) {
-      form.setValue(
-        "meter_mode",
-        defaultMeter(pickerCategory, selectedSubtype),
-        {
-          shouldDirty: true,
-          shouldValidate: true,
-        },
-      );
+    if (!allowedMeterModes(pickerCategory, selectedSubtype).includes(values.meter_mode)) {
+      form.setValue("meter_mode", defaultMeter(pickerCategory, selectedSubtype), {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
     }
     setImagePickerOpen(false);
   };
   if (id && query.error)
     return (
       <Screen title={t("edit")}>
-        <ErrorState
-          message={query.error.message}
-          retry={() => void query.refetch()}
-        />
+        <ErrorState message={query.error.message} retry={() => void query.refetch()} />
       </Screen>
     );
   if (!id && profile.error)
     return (
       <Screen title={t("add")}>
-        <ErrorState
-          message={profile.error.message}
-          retry={() => void profile.refetch()}
-        />
+        <ErrorState message={profile.error.message} retry={() => void profile.refetch()} />
       </Screen>
     );
   if (id && !query.isPending && (!vehicle || vehicle.role !== "OWNER"))
@@ -420,9 +360,7 @@ export default function VehicleForm() {
   if (id)
     return (
       <Screen title={t("uiEditVehicle")} compact loading={!ready || busy}>
-        <View
-          style={{ width: "100%", maxWidth: 640, alignSelf: "center", gap: 18 }}
-        >
+        <View style={{ width: "100%", maxWidth: 640, alignSelf: "center", gap: 18 }}>
           <AppText muted>{t("vehicleIdentityHelp")}</AppText>
           {field("nickname", t("nickname"))}
           {field("registration_number", t("registration"))}
@@ -451,20 +389,16 @@ export default function VehicleForm() {
                   values.category,
                   values.subtype || categoryArt[values.category],
                   values.brand,
-                  values.model,
+                  values.model
                 )}
               />
             </View>
             <View style={{ flex: 1, gap: 4 }}>
-              <Text
-                style={{ color: colors.ink, fontSize: 16, fontWeight: "700" }}
-              >
+              <Text style={{ color: colors.ink, fontSize: 16, fontWeight: "700" }}>
                 {t("subtypeStep")}
               </Text>
               <Text style={{ color: colors.muted, fontSize: 14 }}>
-                {values.subtype
-                  ? subtypeLabel(values.subtype)
-                  : t(values.category)}
+                {values.subtype ? subtypeLabel(values.subtype) : t(values.category)}
               </Text>
             </View>
             <Text style={{ color: colors.primary, fontSize: 22 }}>›</Text>
@@ -475,66 +409,21 @@ export default function VehicleForm() {
             title={t("subtypeStep")}
             screenHeightFraction={0.75}
             footerContent={
-              <AppButton
-                label={t("vehicleImagePickerUse")}
-                onPress={() => applyImagePicker()}
-              />
+              <AppButton label={t("vehicleImagePickerUse")} onPress={() => applyImagePicker()} />
             }
             headerContent={
-              <View
-                accessibilityRole="radiogroup"
-                style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
-              >
-                {categories.filter(supportsVehicle).map((category) => {
-                  const selected = pickerCategory === category;
-                  return (
-                    <Pressable
-                      key={category}
-                      accessibilityRole="radio"
-                      accessibilityLabel={t(category)}
-                      accessibilityState={{ checked: selected }}
-                      onPress={() => {
-                        setPickerCategory(category);
-                        setPickerSubtype(
-                          subtypeOptions(category).some(
-                            (option) => option.id === pickerSubtype,
-                          )
-                            ? pickerSubtype
-                            : "",
-                        );
-                      }}
-                      style={({ pressed }) => ({
-                        flexBasis: "30%",
-                        flexGrow: 1,
-                        minWidth: 0,
-                        minHeight: 52,
-                        alignItems: "center",
-                        justifyContent: "center",
-                        paddingHorizontal: 4,
-                        paddingVertical: 6,
-                        borderWidth: selected ? 2 : 1,
-                        borderColor: selected ? colors.primary : colors.line,
-                        borderRadius: 12,
-                        backgroundColor: selected
-                          ? colors.background
-                          : colors.surface,
-                        opacity: pressed ? 0.7 : 1,
-                      })}
-                    >
-                      <Text
-                        style={{
-                          color: selected ? colors.primary : colors.ink,
-                          fontSize: 13,
-                          fontWeight: selected ? "700" : "600",
-                          textAlign: "center",
-                        }}
-                      >
-                        {t(category)}
-                      </Text>
-                    </Pressable>
+              <VehicleCategoryTabs
+                value={pickerCategory}
+                options={categories.filter(supportsVehicle)}
+                onChange={(category) => {
+                  setPickerCategory(category);
+                  setPickerSubtype(
+                    subtypeOptions(category).some((option) => option.id === pickerSubtype)
+                      ? pickerSubtype
+                      : ""
                   );
-                })}
-              </View>
+                }}
+              />
             }
           >
             <VehicleSubtypeSelector
@@ -556,39 +445,27 @@ export default function VehicleForm() {
             label={t("modelYear")}
             disabled={busy || !ready}
             value={values.model_year}
-            onChange={(year) =>
-              form.setValue("model_year", year, { shouldDirty: true })
-            }
+            onChange={(year) => form.setValue("model_year", year, { shouldDirty: true })}
           />
           <AppText>{t("editEnergyLabel")}</AppText>
           <Choice
             compact
             values={vehicleEnergyChoices}
-            value={
-              values.energy_type === "PLUGIN_HYBRID"
-                ? "HYBRID"
-                : values.energy_type
-            }
+            value={values.energy_type === "PLUGIN_HYBRID" ? "HYBRID" : values.energy_type}
             onChange={(energy) => {
-              if (!busy)
-                form.setValue("energy_type", energy, { shouldDirty: true });
+              if (!busy) form.setValue("energy_type", energy, { shouldDirty: true });
             }}
           />
           {fuelHelp}
           <DropdownField
             label={t("meterStep")}
             disabled={busy || !ready || !values.subtype}
-            options={allowedMeterModes(
-              values.category,
-              values.subtype ?? "",
-            ).map((mode) => ({
+            options={allowedMeterModes(values.category, values.subtype ?? "").map((mode) => ({
               value: mode,
               label: t(mode),
             }))}
             value={values.meter_mode}
-            onChange={(mode) =>
-              form.setValue("meter_mode", mode, { shouldDirty: true })
-            }
+            onChange={(mode) => form.setValue("meter_mode", mode, { shouldDirty: true })}
           />
           <AppText muted>{t("editMeterHelp")}</AppText>
           <AppButton
@@ -665,13 +542,8 @@ export default function VehicleForm() {
         </View>
       }
     >
-      <VehicleComingSoon
-        visible={comingSoon}
-        onClose={() => setComingSoon(false)}
-      />
-      <View
-        style={{ width: "100%", maxWidth: 640, alignSelf: "center", gap: 12 }}
-      >
+      <VehicleComingSoon visible={comingSoon} onClose={() => setComingSoon(false)} />
+      <View style={{ width: "100%", maxWidth: 640, alignSelf: "center", gap: 12 }}>
         <WizardSteps
           step={step}
           titles={titles}
@@ -685,46 +557,39 @@ export default function VehicleForm() {
         {step === 0 && <AppText muted>{t("uiCategoryHint")}</AppText>}
         {step === 0 && (
           <>
-            <VehicleChoiceGrid
-              options={categories.map((category) => ({
-                id: category,
-                label: t(category),
-                image: vehicleArt(category, categoryArt[category]),
-              }))}
+            <VehicleCategoryTabs
               value={values.category}
               disabled={!ready || busy}
-              onChange={(selected) => {
-                const category = categories.find((item) => item === selected);
-                if (!category) return;
+              onChange={(category) => {
                 if (!supportsVehicle(category)) {
                   setComingSoon(true);
                   return;
                 }
+                setSubtypeSelectionError(false);
                 form.setValue("category", category, { shouldDirty: true });
                 form.setValue("subtype", "", { shouldDirty: true });
                 if (!values.km && !values.hours)
                   form.setValue("meter_mode", defaultMeter(category, ""));
               }}
             />
-            {!!values.category && (
-              <View style={{ gap: 8, marginTop: 8 }}>
-                <AppText muted>{t("subtypeOptionalPhotoHint")}</AppText>
-                <VehicleSubtypeSelector
-                  key={values.category}
-                  category={values.category}
-                  value={values.subtype || ""}
-                  disabled={!ready || busy}
-                  onChange={(subtype) => {
-                    form.setValue("subtype", subtype, { shouldDirty: true });
-                    if (!values.km && !values.hours)
-                      form.setValue(
-                        "meter_mode",
-                        defaultMeter(values.category, subtype),
-                      );
-                  }}
-                />
-              </View>
-            )}
+            <View style={{ gap: 8, marginTop: 4 }}>
+              <AppText muted>{t("subtypeOptionalPhotoHint")}</AppText>
+              <VehicleSubtypeSelector
+                key={values.category}
+                category={values.category}
+                value={values.subtype || ""}
+                disabled={!ready || busy}
+                onChange={(subtype) => {
+                  setSubtypeSelectionError(false);
+                  form.setValue("subtype", subtype, { shouldDirty: true });
+                  if (!values.km && !values.hours)
+                    form.setValue("meter_mode", defaultMeter(values.category, subtype));
+                }}
+              />
+              {subtypeSelectionError && !values.subtype && (
+                <AppText>{t("subtypeRequired")}</AppText>
+              )}
+            </View>
           </>
         )}
         {step === 1 && (
@@ -735,11 +600,7 @@ export default function VehicleForm() {
             {vehicleModelArt(values.category, values.brand, values.model) && (
               <View style={{ alignItems: "center", gap: 6 }}>
                 <SquareArtwork
-                  source={vehicleModelArt(
-                    values.category,
-                    values.brand,
-                    values.model,
-                  )!}
+                  source={vehicleModelArt(values.category, values.brand, values.model)!}
                   size={180}
                 />
                 <AppText muted>{t("subtypeIllustration")}</AppText>
@@ -749,9 +610,7 @@ export default function VehicleForm() {
               label={t("modelYear")}
               disabled={busy || !ready}
               value={values.model_year}
-              onChange={(year) =>
-                form.setValue("model_year", year, { shouldDirty: true })
-              }
+              onChange={(year) => form.setValue("model_year", year, { shouldDirty: true })}
             />
             {field("registration_number", t("registration"), false, false)}
             <AppText>{t("editEnergyLabel")}</AppText>
@@ -759,38 +618,18 @@ export default function VehicleForm() {
               compact
               values={["DIESEL", "PETROL", "PETROL_CNG", "ELECTRIC", "OTHER"]}
               value={
-                [
-                  "DIESEL",
-                  "PETROL",
-                  "PETROL_CNG",
-                  "ELECTRIC",
-                  "OTHER",
-                ].includes(values.energy_type)
+                ["DIESEL", "PETROL", "PETROL_CNG", "ELECTRIC", "OTHER"].includes(values.energy_type)
                   ? values.energy_type
                   : "OTHER"
               }
               onChange={(v) => {
-                if (
-                  [
-                    "DIESEL",
-                    "PETROL",
-                    "PETROL_CNG",
-                    "ELECTRIC",
-                    "OTHER",
-                  ].includes(v)
-                )
-                  form.setValue(
-                    "energy_type",
-                    v as VehicleInput["energy_type"],
-                    {
-                      shouldDirty: true,
-                    },
-                  );
+                if (["DIESEL", "PETROL", "PETROL_CNG", "ELECTRIC", "OTHER"].includes(v))
+                  form.setValue("energy_type", v as VehicleInput["energy_type"], {
+                    shouldDirty: true,
+                  });
               }}
             />
-            {!["DIESEL", "PETROL", "PETROL_CNG", "ELECTRIC"].includes(
-              values.energy_type,
-            ) && (
+            {!["DIESEL", "PETROL", "PETROL_CNG", "ELECTRIC"].includes(values.energy_type) && (
               <DropdownField
                 label={t("uiOtherFuelOptions")}
                 disabled={busy || !ready}
@@ -806,28 +645,18 @@ export default function VehicleForm() {
                   value: fuel,
                   label: t(fuel as Parameters<typeof t>[0]),
                 }))}
-                value={
-                  values.energy_type === "PLUGIN_HYBRID"
-                    ? "HYBRID"
-                    : values.energy_type
-                }
+                value={values.energy_type === "PLUGIN_HYBRID" ? "HYBRID" : values.energy_type}
                 onChange={(fuel) =>
-                  form.setValue(
-                    "energy_type",
-                    fuel as VehicleInput["energy_type"],
-                    {
-                      shouldDirty: true,
-                    },
-                  )
+                  form.setValue("energy_type", fuel as VehicleInput["energy_type"], {
+                    shouldDirty: true,
+                  })
                 }
               />
             )}
             {fuelHelp}
             <AdditionalOptions
               open={additionalStep === step}
-              onToggle={() =>
-                setAdditionalStep((value) => (value === step ? null : step))
-              }
+              onToggle={() => setAdditionalStep((value) => (value === step ? null : step))}
             >
               {field("brand", t("brand"))}
               <DropdownField
@@ -841,10 +670,7 @@ export default function VehicleForm() {
                 onChange={(subtype) => {
                   form.setValue("subtype", subtype, { shouldDirty: true });
                   if (!values.km && !values.hours)
-                    form.setValue(
-                      "meter_mode",
-                      defaultMeter(values.category, subtype),
-                    );
+                    form.setValue("meter_mode", defaultMeter(values.category, subtype));
                 }}
               />
               <AppText muted>{t("timezoneDefaultHint")}</AppText>
@@ -876,8 +702,7 @@ export default function VehicleForm() {
                 <AppText muted>{t("initialReadingHelp")}</AppText>
                 {values.meter_mode !== "HOURS" && field("km", t("km"), true)}
                 {values.meter_mode !== "KM" && field("hours", t("hours"), true)}
-                {(values.km || values.hours) &&
-                  field("observed_at", t("observed"))}
+                {(values.km || values.hours) && field("observed_at", t("observed"))}
               </View>
             )}
           </>
@@ -892,7 +717,7 @@ export default function VehicleForm() {
                     values.category,
                     values.subtype || categoryArt[values.category],
                     values.brand,
-                    values.model,
+                    values.model
                   )}
                   size={96}
                 />
@@ -904,34 +729,22 @@ export default function VehicleForm() {
                       (values.subtype && subtypeLabel(values.subtype)) ||
                       t(values.category)}
                   </AppText>
-                  {!!values.subtype && (
-                    <AppText muted>{subtypeLabel(values.subtype)}</AppText>
-                  )}
+                  {!!values.subtype && <AppText muted>{subtypeLabel(values.subtype)}</AppText>}
                 </View>
               </View>
               {[
                 [t("categoryStep"), t(values.category)],
                 [t("registration"), values.registration_number || "—"],
-                [
-                  t("modelStep"),
-                  `${values.brand} ${values.model}`.trim() || "—",
-                ],
+                [t("modelStep"), `${values.brand} ${values.model}`.trim() || "—"],
                 [t("modelYear"), values.model_year || "—"],
                 [t("uiEnergyType"), t(values.energy_type)],
                 [t("meters"), t(values.meter_mode)],
                 [t("timezone"), timezoneLabel(values.timezone)],
                 [t("currency"), values.default_currency_code],
                 ...(!id && values.km ? [[t("km"), `${values.km} km`]] : []),
-                ...(!id && values.hours
-                  ? [[t("hours"), `${values.hours} hrs`]]
-                  : []),
+                ...(!id && values.hours ? [[t("hours"), `${values.hours} hrs`]] : []),
                 ...(!id && (values.km || values.hours)
-                  ? [
-                      [
-                        t("observed"),
-                        readableDateTime(values.observed_at, values.timezone),
-                      ],
-                    ]
+                  ? [[t("observed"), readableDateTime(values.observed_at, values.timezone)]]
                   : []),
               ].map(([label, value]) => (
                 <View
@@ -945,9 +758,7 @@ export default function VehicleForm() {
                     borderTopColor: colors.line,
                   }}
                 >
-                  <Text style={{ color: colors.muted, fontSize: 13, flex: 1 }}>
-                    {label}
-                  </Text>
+                  <Text style={{ color: colors.muted, fontSize: 13, flex: 1 }}>{label}</Text>
                   <Text
                     style={{
                       color: colors.ink,

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Improved ASO support: app shares use a tagged Google Play install-referrer link, the direct review link has a valid query string, and in-app review requests wait for ten successful record saves, fourteen days of use, and the existing ninety-day cooldown before requesting again from Home.
+- Added a Google Play listing copy draft with title/description candidates, search-intent groups, screenshot caption guidance and social-only hashtags. No Play Console metadata was changed.
+
 - Moved the Home greeting sun beside the user name and added a notification bell with the shared live unread count.
 
 - Redesigned Reports as a two-action builder: readable PDF summary and exact financial CSV ledger, with permission-scoped preview, English/Hindi labels, and no raw customer export payloads.

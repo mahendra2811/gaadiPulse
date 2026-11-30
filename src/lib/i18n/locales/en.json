@@ -288,7 +288,7 @@
     "subtype": "Subtype",
     "subtypeCommon": "Common types",
     "subtypeIllustration": "Illustration only; model and energy type are entered separately.",
-    "subtypeOptionalPhotoHint": "Choose your vehicle above. Select an optional type below to preview its picture and name; you can continue without choosing one.",
+    "subtypeOptionalPhotoHint": "Choose a category above, then select your vehicle type from the pictures below.",
     "subtypeManual": "Other vehicle type",
     "subtypeNoMatch": "No matching vehicle types.",
     "subtypeRequired": "Choose a vehicle type to continue.",

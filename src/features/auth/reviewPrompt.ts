@@ -1,12 +1,15 @@
 import * as SecureStore from "expo-secure-store";
 import * as StoreReview from "expo-store-review";
 import { Platform } from "react-native";
-import { reviewPromptIsDue, type ReviewState } from "./reviewPolicy";
+import {
+  firstReviewRecordThreshold,
+  nextReviewRecordInterval,
+  reviewPromptIsDue,
+  type ReviewState,
+} from "./reviewPolicy";
 
 const REVIEW_STATE_KEY = "gaadipulse.review-prompt.v1";
 const FIRST_LAUNCH_KEY = "gaadipulse.first-launch-at.v1";
-const SUCCESS_THRESHOLD = 5;
-const SUCCESS_INTERVAL = 10;
 let firstLaunchPromise: Promise<number> | undefined;
 let reviewRequestInFlight = false;
 
@@ -29,11 +32,11 @@ export async function maybeRequestReviewAfterSave() {
     const stored = await SecureStore.getItemAsync(REVIEW_STATE_KEY);
     const state = stored ? (JSON.parse(stored) as Partial<ReviewState>) : {};
     const successfulRecords = (state.successfulRecords ?? 0) + 1;
-    const nextPromptAt = state.nextPromptAt ?? SUCCESS_THRESHOLD;
+    const nextPromptAt = state.nextPromptAt ?? firstReviewRecordThreshold;
     const lastRequestAt = state.lastRequestAt ?? 0;
     await SecureStore.setItemAsync(
       REVIEW_STATE_KEY,
-      JSON.stringify({ successfulRecords, nextPromptAt, lastRequestAt }),
+      JSON.stringify({ successfulRecords, nextPromptAt, lastRequestAt })
     );
   } catch {
     // Review tracking must never affect a saved record or its success flow.
@@ -49,24 +52,20 @@ export async function requestReviewOnSafeScreen() {
     const stored = await SecureStore.getItemAsync(REVIEW_STATE_KEY);
     const state = stored ? (JSON.parse(stored) as Partial<ReviewState>) : {};
     const successfulRecords = state.successfulRecords ?? 0;
-    const nextPromptAt = state.nextPromptAt ?? SUCCESS_THRESHOLD;
+    const nextPromptAt = state.nextPromptAt ?? firstReviewRecordThreshold;
     const lastRequestAt = state.lastRequestAt ?? 0;
     const current = { successfulRecords, nextPromptAt, lastRequestAt };
     if (!reviewPromptIsDue(current, firstLaunchAt, Date.now())) return;
-    if (
-      !(await StoreReview.isAvailableAsync()) ||
-      !(await StoreReview.hasAction())
-    )
-      return;
+    if (!(await StoreReview.isAvailableAsync()) || !(await StoreReview.hasAction())) return;
     // Record the request attempt before calling Play; Google may silently suppress
     // the native prompt, so the app must not attempt to infer a review submission.
     await SecureStore.setItemAsync(
       REVIEW_STATE_KEY,
       JSON.stringify({
         successfulRecords,
-        nextPromptAt: successfulRecords + SUCCESS_INTERVAL,
+        nextPromptAt: successfulRecords + nextReviewRecordInterval,
         lastRequestAt: Date.now(),
-      }),
+      })
     );
     await StoreReview.requestReview();
   } catch {

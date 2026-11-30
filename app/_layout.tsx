@@ -173,7 +173,13 @@ function Routes() {
     if (Platform.OS !== "web") void initializeReviewPrompt();
   }, []);
   useEffect(() => {
-    if (auth.loading || !auth.session || pathname !== "/") return;
+    if (
+      auth.loading ||
+      !auth.session ||
+      pathname !== "/" ||
+      segments[0] !== "(tabs)"
+    )
+      return;
     let active = true;
     const timer = setTimeout(() => {
       if (active) void requestReviewOnSafeScreen();
@@ -182,7 +188,7 @@ function Routes() {
       active = false;
       clearTimeout(timer);
     };
-  }, [auth.loading, auth.session, pathname]);
+  }, [auth.loading, auth.session, pathname, segments]);
   useEffect(() => {
     if (auth.loading || Platform.OS === "web") return;
     const user = auth.session?.user.id ?? null;

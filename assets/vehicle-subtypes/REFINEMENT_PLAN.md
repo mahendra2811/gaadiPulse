@@ -2,7 +2,7 @@
 
 **Plan created 29 November 2026; implementation updated 30 November 2026.** All 64 selectable structural renders have now been generated individually and exported as 512 × 512 transparent PNGs. The built-in generator produced 1254 × 1254 native masters, so these are **not native 4K** images. The original 4K specification below remains a future quality target, not a completed claim. Five additional unbranded model-specific renders live in `assets/vehicle-models/`.
 
-**Background update:** The user removed the circular backdrop from the app. All active subtype registry entries now use transparent runtime assets; seven saved legacy IDs resolve to transparent equivalents, with a separate transparent trailer render and no-disc `other` symbol. The 43 older v2 PNGs with baked-in backgrounds were removed. Earlier circle/composite guidance below is historical and is superseded by this update; any future image must have a transparent background and no backdrop disc.
+**Background update:** The user removed the circular backdrop from the app. All active subtype registry entries now use transparent runtime assets; seven saved legacy IDs resolve to transparent equivalents, with a separate transparent trailer render and a covered generic vehicle for `other`. The 43 older v2 PNGs with baked-in backgrounds were removed. Earlier circle/composite guidance below is historical and is superseded by this update; any future image must have a transparent background and no backdrop disc.
 
 ## 1. What is in the app today
 
@@ -19,7 +19,7 @@
 3. Keep the six persisted categories for this image project. Present **Light Commercial** and **Heavy Commercial** as sections within `commercial`; **Construction** and **Site/Industrial Equipment** as sections within `heavy_machinery`. This gives the requested browsing clarity without changing database category IDs. All sections can have search and an `Other` manual option.
 4. A subtype appears in exactly one new-selection section. A physical structure can be used in many jobs; classify it by the structure shown. `tipper` includes dumper trucks, so do not add a second identical `dumper` choice. `backhoe_loader` includes the loader/backhoe combination and must not be pictured like a wheel loader.
 5. Unpowered trailers need a truthful meter/expense model before they become a new choice. Keep the legacy `trailer` image and saved IDs; do not present a powered-truck workflow as if a standalone trailer has an odometer or fuel tank.
-6. `Other` remains a manual fallback, not a claimed vehicle photograph. Unknown saved custom subtype strings must still display their text with a safe generic picture.
+6. `Other` remains a manual fallback, represented by one generic vehicle concealed under a cover so its subtype is not implied. Unknown saved custom subtype strings must still display their text with a safe generic picture.
 
 **Status key:** `R` = existing ID, regenerate its image; `N` = add a genuinely new structural subtype and image; `L` = legacy saved ID/image retained, hidden from new choices; `F` = generic fallback. Colors below are **generic familiar colors**, not a manufacturer's exact paint or trademarked livery. The “visual brief” column is the per-image subject clause for the prompt in section 4.
 
@@ -133,7 +133,7 @@
 | `boom_lift`          | Boom lift               | Self-propelled wheeled base, folded articulated boom and work basket | Yellow           | N                    |
 | `scissor_lift`       | Scissor lift            | Self-propelled low base, folded crossed lift arms and work platform  | Orange           | N                    |
 | `mobile_light_tower` | Mobile light tower      | Wheeled site equipment with folded mast and multiple floodlights     | White and yellow | N                    |
-| `other`              | Other vehicle / machine | Abstract generic mark, never presented as a real machine photo       | Brand green      | F; existing fallback |
+| `other`              | Other vehicle / machine | One generic vehicle fully concealed under a draped cover; recognizable as a vehicle, with its subtype hidden | Deep forest green cover | F; covered generic fallback |
 
 This is **64 distinct new-selection structural subtypes**: 35 existing structures refreshed and 29 genuinely new ones. Seven redundant or unsupported legacy IDs stay readable, and `other` remains the fallback. Before coding, verify this count and every ID against the registry automatically; the tables above are the canonical proposed roster, not an assertion that all choices are already implemented. Do not add a long list of nearly identical trims, model years, brands, or fuel versions.
 

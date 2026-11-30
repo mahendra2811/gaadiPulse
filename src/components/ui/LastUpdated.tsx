@@ -7,9 +7,11 @@ import { useCurrentTime } from "@/src/hooks/useCurrentTime";
 export function LastUpdated({
   value,
   timezone,
+  numberOfLines,
 }: {
   value: number;
   timezone?: string;
+  numberOfLines?: number;
 }) {
   const colors = useTheme();
   const now = useCurrentTime();
@@ -17,7 +19,13 @@ export function LastUpdated({
   const label = lastUpdatedText(value, timezone, new Date(now));
   return (
     <Text
-      style={{ color: colors.muted, fontSize: 12, lineHeight: 17 }}
+      numberOfLines={numberOfLines}
+      style={{
+        color: colors.muted,
+        fontSize: 12,
+        lineHeight: 17,
+        flexShrink: numberOfLines ? 1 : undefined,
+      }}
       accessibilityLabel={label}
     >
       {label}

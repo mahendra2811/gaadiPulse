@@ -39,4 +39,9 @@ features have shipped and passed acceptance.
 - [ ] Record reviewer, date, submitted build/version and supporting privacy
       policy links in the release record.
 
-No Play Console text, keywords, Data Safety form or assets were edited here.
+Candidate listing copy, search phrase groups, app-tag advice, screenshot captions
+and external campaign hashtags are in
+[PLAY_STORE_LISTING_DRAFT.md](PLAY_STORE_LISTING_DRAFT.md). No Play Console text,
+keywords, Data Safety form or assets were changed or published. Validate the
+draft against current Play Console search/acquisition data and the exact
+production build before applying it.

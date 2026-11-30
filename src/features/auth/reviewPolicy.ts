@@ -6,6 +6,8 @@ export type ReviewState = {
 
 export const reviewInstallAgeMs = 14 * 24 * 60 * 60 * 1000;
 export const reviewCooldownMs = 90 * 24 * 60 * 60 * 1000;
+export const firstReviewRecordThreshold = 10;
+export const nextReviewRecordInterval = 20;
 
 export function reviewPromptIsDue(
   state: ReviewState,

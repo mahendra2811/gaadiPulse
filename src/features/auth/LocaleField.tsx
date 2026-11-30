@@ -12,7 +12,7 @@ export function LocaleField({
   onChange: (value: SupportedLocale) => void;
   disabled: boolean;
 }) {
-  const prioritizedLocales = new Set(["en-IN", "hi-IN"]);
+  const prioritizedLocales = new Set(["en-IN", "hi-IN", "en-US"]);
   const orderedLocales = [
     ...localeOptions.filter((option) => prioritizedLocales.has(option.code)),
     ...localeOptions.filter((option) => !prioritizedLocales.has(option.code)),

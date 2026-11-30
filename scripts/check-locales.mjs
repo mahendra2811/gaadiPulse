@@ -57,10 +57,7 @@ for (const file of catalogs) {
     seenCodes.add(code);
   }
   if (file !== "en.json" && typeof code === "string") {
-    if (
-      file.slice(0, -5) !== code.split("-")[0] &&
-      file.slice(0, -5) !== code
-    )
+    if (file.slice(0, -5) !== code.split("-")[0] && file.slice(0, -5) !== code)
       failures.push(
         `${file}: filename does not match its locale language code`,
       );

@@ -1,5 +1,4 @@
 import { View } from "react-native";
-import { AppText } from "@/src/components/ui";
 import { SearchPickerField } from "@/src/components/ui/SearchPickerField";
 import { localeOptions, t, type SupportedLocale } from "@/src/lib/i18n";
 
@@ -23,12 +22,16 @@ export function LocaleField({
       <SearchPickerField
         label={t("language")}
         value={value}
-        valueLabel={selected ? `${selected.englishName} (${selected.nativeName})` : ""}
-        options={orderedLocales.map(({ code, englishName, nativeName, status }) => ({
-          value: code,
-          label: `${englishName} (${nativeName})`,
-          detail: status === "partial" ? undefined : undefined,
-        }))}
+        valueLabel={
+          selected ? `${selected.englishName} (${selected.nativeName})` : ""
+        }
+        options={orderedLocales.map(
+          ({ code, englishName, nativeName, status }) => ({
+            value: code,
+            label: `${englishName} (${nativeName})`,
+            detail: status === "partial" ? undefined : undefined,
+          }),
+        )}
         onChange={(next) => onChange(next as SupportedLocale)}
         disabled={disabled}
         searchLabel={t("languageSearch")}

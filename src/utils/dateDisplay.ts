@@ -1,4 +1,45 @@
-import { formatDate } from "@/src/lib/i18n";
+import { formatDate, t } from "@/src/lib/i18n";
+
+function calendarDayInZone(value: Date, timezone?: string) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(value);
+  const part = (type: string) =>
+    parts.find((item) => item.type === type)!.value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+/** Relative calendar day is computed in the vehicle's time zone. */
+export function lastUpdatedText(
+  value: number,
+  timezone?: string,
+  now = new Date(),
+) {
+  const date = new Date(value);
+  const today = calendarDayInZone(now, timezone);
+  const yesterday = new Date(`${today}T12:00:00Z`);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  const day = calendarDayInZone(date, timezone);
+  const dayLabel =
+    day === today
+      ? t("today")
+      : day === yesterday.toISOString().slice(0, 10)
+        ? t("lastUpdatedYesterday")
+        : formatDate(
+            date,
+            { day: "numeric", month: "short", year: "numeric" },
+            timezone,
+          );
+  const time = formatDate(
+    date,
+    { hour: "numeric", minute: "2-digit" },
+    timezone,
+  );
+  return t("lastUpdatedAt").replace("{time}", `${dayLabel} · ${time}`);
+}
 
 /** UI formatting only. Persisted and exported timestamps remain ISO instants. */
 export function displayDateTime(

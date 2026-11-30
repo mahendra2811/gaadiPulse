@@ -4,6 +4,7 @@ import { isReading } from "@/src/utils/formInput";
 import { HistoryRow } from "@/src/components/ui/HistoryRow";
 import { readableDateTime } from "@/src/utils/dateDisplay";
 import { Timestamp } from "@/src/components/ui/Timestamp";
+import { LastUpdated } from "@/src/components/ui/LastUpdated";
 import { FilterChips } from "@/src/components/ui/FilterChips";
 import { formatNumber, t } from "@/src/lib/i18n";
 import { SectionHeading, TextAction } from "@/src/components/ui/premium";
@@ -151,14 +152,7 @@ function MeterHistoryContent() {
           })
         }
       />
-      {query.dataUpdatedAt > 0 && (
-        <AppText muted>
-          {t("lastUpdatedAt").replace(
-            "{time}",
-            new Date(query.dataUpdatedAt).toLocaleTimeString(),
-          )}
-        </AppText>
-      )}
+      <LastUpdated value={query.dataUpdatedAt} timezone={vehicle?.timezone} />
       {permissions.data?.owner === false && (
         <AppText muted>{t("pilotHistoryHint")}</AppText>
       )}

@@ -192,7 +192,12 @@ export function Garage() {
                             }}
                           >
                             <SquareArtwork
-                              source={vehicleArt(v.category, v.subtype)}
+                              source={vehicleArt(
+                                v.category,
+                                v.subtype,
+                                v.brand,
+                                v.model,
+                              )}
                               radius={0}
                             />
                             <View

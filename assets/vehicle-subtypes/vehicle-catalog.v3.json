@@ -1,0 +1,483 @@
+{
+  "version": 3,
+  "categories": [
+    {
+      "id": "two_wheeler",
+      "subtypes": [
+        {
+          "id": "motorcycle",
+          "label": "Standard motorcycle",
+          "section": "Two wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "scooter",
+          "label": "Scooter",
+          "section": "Two wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "moped",
+          "label": "Moped",
+          "section": "Two wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "sports_motorcycle",
+          "label": "Sport motorcycle",
+          "section": "Two wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "cruiser_motorcycle",
+          "label": "Cruiser motorcycle",
+          "section": "Two wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "touring_motorcycle",
+          "label": "Touring motorcycle",
+          "section": "Two wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "adventure_motorcycle",
+          "label": "Adventure motorcycle",
+          "section": "Two wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "dirt_motorcycle",
+          "label": "Off-road motorcycle",
+          "section": "Two wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        }
+      ]
+    },
+    {
+      "id": "three_wheeler",
+      "subtypes": [
+        {
+          "id": "auto",
+          "label": "Passenger auto rickshaw",
+          "section": "Three wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "e_rickshaw",
+          "label": "Passenger e-rickshaw",
+          "section": "Three wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "cargo_three_wheeler",
+          "label": "Cargo three-wheeler",
+          "section": "Three wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        }
+      ]
+    },
+    {
+      "id": "four_wheeler",
+      "subtypes": [
+        {
+          "id": "hatchback",
+          "label": "Hatchback",
+          "section": "Four wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "sedan",
+          "label": "Sedan",
+          "section": "Four wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "compact_suv",
+          "label": "Compact SUV",
+          "section": "Four wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "suv",
+          "label": "Large SUV",
+          "section": "Four wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "muv",
+          "label": "MPV / people mover",
+          "section": "Four wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "jeep",
+          "label": "Off-road 4×4",
+          "section": "Four wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "coupe",
+          "label": "Coupe",
+          "section": "Four wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "convertible",
+          "label": "Convertible",
+          "section": "Four wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "estate_wagon",
+          "label": "Estate / station wagon",
+          "section": "Four wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "motorhome",
+          "label": "Camper / motorhome",
+          "section": "Four wheelers",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        }
+      ]
+    },
+    {
+      "id": "commercial",
+      "subtypes": [
+        {
+          "id": "van",
+          "label": "Cargo van",
+          "section": "Light commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "pickup",
+          "label": "Pickup",
+          "section": "Light commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "mini_truck",
+          "label": "Mini truck",
+          "section": "Light commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "light_truck",
+          "label": "Light box truck",
+          "section": "Light commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "passenger_van",
+          "label": "Passenger van",
+          "section": "Light commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "minibus",
+          "label": "Minibus",
+          "section": "Light commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "ambulance",
+          "label": "Ambulance",
+          "section": "Light commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "medium_truck",
+          "label": "Medium rigid truck",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "heavy_truck",
+          "label": "Heavy rigid truck",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "tipper",
+          "label": "Tipper / dumper truck",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "bus",
+          "label": "Full-size bus",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "tanker",
+          "label": "Tanker truck",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "container_truck",
+          "label": "Container carrier",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "flatbed_truck",
+          "label": "Flatbed truck",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "concrete_mixer",
+          "label": "Concrete mixer truck",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "refuse_truck",
+          "label": "Waste collection truck",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "car_carrier",
+          "label": "Vehicle transporter",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "tractor_unit",
+          "label": "Tractor unit / prime mover",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "fire_engine",
+          "label": "Fire engine",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "KM"
+        },
+        {
+          "id": "concrete_pump_truck",
+          "label": "Concrete pump truck",
+          "section": "Heavy commercial",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        }
+      ]
+    },
+    {
+      "id": "agricultural",
+      "subtypes": [
+        {
+          "id": "tractor",
+          "label": "Farm tractor",
+          "section": "Agriculture",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "harvester",
+          "label": "Combine harvester",
+          "section": "Agriculture",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "power_tiller",
+          "label": "Power tiller",
+          "section": "Agriculture",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "crop_sprayer",
+          "label": "Self-propelled crop sprayer",
+          "section": "Agriculture",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "rice_transplanter",
+          "label": "Rice transplanter",
+          "section": "Agriculture",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "baler",
+          "label": "Self-propelled baler",
+          "section": "Agriculture",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        }
+      ]
+    },
+    {
+      "id": "heavy_machinery",
+      "subtypes": [
+        {
+          "id": "excavator",
+          "label": "Crawler excavator",
+          "section": "Construction",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "backhoe_loader",
+          "label": "Backhoe loader",
+          "section": "Construction",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "loader",
+          "label": "Wheel loader",
+          "section": "Construction",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "crane",
+          "label": "Mobile crane",
+          "section": "Construction",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "road_roller",
+          "label": "Road roller",
+          "section": "Construction",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "bulldozer",
+          "label": "Bulldozer",
+          "section": "Construction",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "grader",
+          "label": "Motor grader",
+          "section": "Construction",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "skid_steer",
+          "label": "Skid-steer loader",
+          "section": "Construction",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "telehandler",
+          "label": "Telehandler",
+          "section": "Construction",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "asphalt_paver",
+          "label": "Asphalt paver",
+          "section": "Construction",
+          "recommended": true,
+          "defaultMeterMode": "BOTH"
+        },
+        {
+          "id": "mini_excavator",
+          "label": "Mini excavator",
+          "section": "Construction",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "generator",
+          "label": "Site generator",
+          "section": "Site and industrial equipment",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "compressor",
+          "label": "Towable air compressor",
+          "section": "Site and industrial equipment",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "forklift",
+          "label": "Forklift",
+          "section": "Site and industrial equipment",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "boom_lift",
+          "label": "Boom lift",
+          "section": "Site and industrial equipment",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "scissor_lift",
+          "label": "Scissor lift",
+          "section": "Site and industrial equipment",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        },
+        {
+          "id": "mobile_light_tower",
+          "label": "Mobile light tower",
+          "section": "Site and industrial equipment",
+          "recommended": true,
+          "defaultMeterMode": "HOURS"
+        }
+      ]
+    }
+  ]
+}

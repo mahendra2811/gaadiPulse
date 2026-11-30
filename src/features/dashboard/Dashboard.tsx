@@ -1,4 +1,5 @@
 import { PageSkeleton } from "@/src/components/ui/PageSkeleton";
+import { LastUpdated } from "@/src/components/ui/LastUpdated";
 import { releaseFeatures } from "@/src/features/release/scope";
 import { useState } from "react";
 import { View, Text, Pressable } from "react-native";
@@ -375,23 +376,13 @@ function DashboardContent({
                   ),
                 )}
             </AppText>
-            {summaryFuel.dataUpdatedAt || expenseSummary.dataUpdatedAt ? (
-              <AppText muted>
-                {t("lastUpdatedAt").replace(
-                  "{time}",
-                  formatDate(
-                    new Date(
-                      Math.max(
-                        summaryFuel.dataUpdatedAt,
-                        expenseSummary.dataUpdatedAt,
-                      ),
-                    ),
-                    { hour: "numeric", minute: "2-digit" },
-                    timezone,
-                  ),
-                )}
-              </AppText>
-            ) : null}
+            <LastUpdated
+              value={Math.max(
+                summaryFuel.dataUpdatedAt,
+                expenseSummary.dataUpdatedAt,
+              )}
+              timezone={timezone}
+            />
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
               {permissions.data?.["fuel.read"] && (
                 <Card

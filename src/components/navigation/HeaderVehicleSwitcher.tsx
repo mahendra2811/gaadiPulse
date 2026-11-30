@@ -89,7 +89,12 @@ export function HeaderVehicleSwitcher() {
               })}
             >
               <Image
-                source={vehicleArt(item.category, item.subtype)}
+                source={vehicleArt(
+                  item.category,
+                  item.subtype,
+                  item.brand,
+                  item.model,
+                )}
                 resizeMode="contain"
                 accessible={false}
                 style={{ width: 48, height: 48 }}

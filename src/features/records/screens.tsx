@@ -9,6 +9,7 @@ import { FormError } from "@/src/components/ui/FormError";
 import { ZodError } from "zod";
 import { errorMessage } from "@/src/lib/errors";
 import { TimestampRange } from "@/src/components/ui/Timestamp";
+import { LastUpdated } from "@/src/components/ui/LastUpdated";
 import { readableDateTime } from "@/src/utils/dateDisplay";
 import {
   allowedFuelTypes,
@@ -437,14 +438,7 @@ export function RecordsList({
             }
             onAction={() => go(kind, "add", v.id)}
           />
-          {query.dataUpdatedAt > 0 && (
-            <AppText muted>
-              {t("lastUpdatedAt").replace(
-                "{time}",
-                new Date(query.dataUpdatedAt).toLocaleTimeString(),
-              )}
-            </AppText>
-          )}
+          <LastUpdated value={query.dataUpdatedAt} timezone={v.timezone} />
           {permissions.data?.owner === false && (
             <AppText muted>{t("pilotHistoryHint")}</AppText>
           )}

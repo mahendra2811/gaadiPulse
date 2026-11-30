@@ -18,7 +18,6 @@ export function Timestamp({
   const date = displayDateTime(value, timezone);
   if (compact) {
     const shortDate = date.date.replace(/,?\s+\d{4}$/, "");
-    const shortTime = date.time.replace(/\s?([AP])M$/i, "$1");
     return (
       <Text
         accessibilityLabel={`${label ?? ""} ${date.date} ${date.time} ${date.zone ?? ""}`}
@@ -30,7 +29,7 @@ export function Timestamp({
           textAlign: "right",
         }}
       >
-        {[shortDate, shortTime].filter(Boolean).join(" · ")}
+        {[shortDate, date.time].filter(Boolean).join(" · ")}
       </Text>
     );
   }

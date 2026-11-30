@@ -34,7 +34,6 @@ import { trackAnalyticsEvent } from "@/src/features/analytics/analytics";
 import { useSession, useAccountId } from "@/src/features/auth/session";
 import { useProfile } from "@/src/features/auth/profile";
 import { subtypeOptions, subtypeLabel } from "./subtypes";
-import { getVehicleSubtypeImage } from "@/assets/vehicle-subtypes";
 import { VehicleChoiceGrid } from "./VehicleChoiceGrid";
 import { WizardSteps } from "./WizardSteps";
 import {
@@ -43,7 +42,7 @@ import {
   SectionHeading,
 } from "@/src/components/ui/premium";
 import { useTheme } from "@/src/lib/theme";
-import { vehicleArt } from "@/src/lib/assets";
+import { vehicleArt, vehicleModelArt } from "@/src/lib/assets";
 import {
   Screen,
   AppText,
@@ -437,6 +436,8 @@ export default function VehicleForm() {
                 source={vehicleArt(
                   values.category,
                   values.subtype || categoryArt[values.category],
+                  values.brand,
+                  values.model,
                 )}
               />
             </View>
@@ -650,12 +651,9 @@ export default function VehicleForm() {
             {!!values.category && (
               <View style={{ gap: 8, marginTop: 8 }}>
                 <AppText muted>{t("subtypeOptionalPhotoHint")}</AppText>
-                <VehicleChoiceGrid
-                  options={subtypeOptions(values.category).map((option) => ({
-                    id: option.id,
-                    label: subtypeLabel(option.id),
-                    image: getVehicleSubtypeImage(option.id),
-                  }))}
+                <VehicleSubtypeSelector
+                  key={values.category}
+                  category={values.category}
                   value={values.subtype || ""}
                   disabled={!ready || busy}
                   onChange={(subtype) => {
@@ -676,6 +674,19 @@ export default function VehicleForm() {
             <AppText muted>{t("uiDetailsHint")}</AppText>
             {field("nickname", t("nickname"), false, false)}
             {field("model", t("vehicleFullName"))}
+            {vehicleModelArt(values.category, values.brand, values.model) && (
+              <View style={{ alignItems: "center", gap: 6 }}>
+                <SquareArtwork
+                  source={vehicleModelArt(
+                    values.category,
+                    values.brand,
+                    values.model,
+                  )!}
+                  size={180}
+                />
+                <AppText muted>{t("subtypeIllustration")}</AppText>
+              </View>
+            )}
             <YearPickerField
               label={t("modelYear")}
               disabled={busy || !ready}
@@ -807,6 +818,8 @@ export default function VehicleForm() {
                   source={vehicleArt(
                     values.category,
                     values.subtype || categoryArt[values.category],
+                    values.brand,
+                    values.model,
                   )}
                   size={96}
                 />

@@ -153,7 +153,7 @@ export function Garage() {
                     alignSelf: "center",
                     flexDirection: "row",
                     flexWrap: "wrap",
-                    alignItems: "flex-start",
+                    alignItems: "stretch",
                     gap: 10,
                   }}
                 >
@@ -166,6 +166,8 @@ export function Garage() {
                         style={{ width: cardWidth, minWidth: 0, gap: 6 }}
                       >
                         <MotionPress
+                          fill
+                          style={{ flexGrow: 1 }}
                           label={`${t("details")}: ${v.nickname || v.registration_number || v.model || subtypeLabel(v.subtype)}${v.nickname && v.registration_number && v.registration_number !== v.nickname ? `, ${v.registration_number}` : ""}, ${t(v.role === "OWNER" ? "owner" : "pilot")}${v.archived_at ? `, ${t("archived")}` : active.vehicle?.id === v.id ? `, ${t("uiActiveVehicle")}` : ""}`}
                           onPress={() =>
                             router.push({
@@ -176,6 +178,7 @@ export function Garage() {
                         >
                           <View
                             style={{
+                              flex: 1,
                               overflow: "hidden",
                               borderRadius: 20,
                               backgroundColor: colors.surface,

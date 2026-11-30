@@ -5,7 +5,7 @@ import { supportsVehicle, releaseFeatures } from "@/src/features/release/scope";
 import { VehicleComingSoon } from "@/src/features/release/DeferredFeature";
 import { SquareArtwork } from "@/src/components/ui/SquareArtwork";
 import { AdditionalOptions } from "@/src/components/ui/AdditionalOptions";
-import { allowedFuelTypes, fuelUnit, vehicleEnergyTypes } from "./energy";
+import { allowedFuelTypes, fuelUnit, vehicleEnergyChoices } from "./energy";
 import { TimezoneField } from "./TimezoneField";
 import { CurrencyField } from "@/src/features/auth/CurrencyField";
 import { defaultVehicleTimezone, timezoneLabel } from "./timezone";
@@ -14,7 +14,7 @@ import { DateTimeInput } from "@/src/components/ui/fields";
 import { YearPickerField } from "@/src/components/ui/YearPickerField";
 import { Popup } from "@/src/components/ui/Popup";
 import { VehicleSubtypeSelector } from "./VehicleSubtypeSelector";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BackHandler, Pressable, View, Text } from "react-native";
 import { router, useLocalSearchParams, usePreventRemove } from "expo-router";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -91,6 +91,7 @@ export default function VehicleForm() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const savingRef = useRef(false);
   const [allowExit, setAllowExit] = useState(false);
   const [operation] = useState(() => Crypto.randomUUID());
   const form = useForm<VehicleInput>({
@@ -208,56 +209,64 @@ export default function VehicleForm() {
       }
     />
   );
-  const submit = form.handleSubmit(
-    async (input) => {
-      if (busy || !user) return;
-      if (!supportsVehicle(input.category)) {
-        setComingSoon(true);
-        return;
-      }
-      if (
-        id &&
-        !allowedMeterModes(input.category, input.subtype).includes(
-          input.meter_mode,
-        )
-      ) {
-        form.setError("meter_mode", { message: t("chooseAllowedMeter") });
-        setError(t("chooseAllowedMeter"));
-        return;
-      }
-      setBusy(true);
-      setError("");
-      try {
-        await saveVehicle(
-          input,
-          operation,
-          id,
-          vehicle?.updated_at,
-          development,
-        );
-        if (!id && !development) {
-          trackAnalyticsEvent("vehicle_created");
-          trackAnalyticsEvent("form_completed", { feature: "garage" });
-        }
-        setAllowExit(true);
-        await qc.invalidateQueries({ queryKey: [user!, "vehicles"] });
-        toast(t("saved"), "success");
-        disablePrevention();
-        if (router.canGoBack()) router.back();
-        else router.replace("/garage");
-      } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
-      } finally {
-        setBusy(false);
-      }
-    },
-    () =>
-      setError(
-        Object.values(form.formState.errors)
-          .map((e) => e?.message)
-          .join("\n"),
-      ),
-  );
+  const submit = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    try {
+      await form.handleSubmit(
+        async (input) => {
+          if (busy || !user) return;
+          if (!supportsVehicle(input.category)) {
+            setComingSoon(true);
+            return;
+          }
+          if (
+            id &&
+            !allowedMeterModes(input.category, input.subtype).includes(
+              input.meter_mode,
+            )
+          ) {
+            form.setError("meter_mode", { message: t("chooseAllowedMeter") });
+            setError(t("chooseAllowedMeter"));
+            return;
+          }
+          setBusy(true);
+          setError("");
+          try {
+            await saveVehicle(
+              input,
+              operation,
+              id,
+              vehicle?.updated_at,
+              development,
+            );
+            if (!id && !development) {
+              trackAnalyticsEvent("vehicle_created");
+              trackAnalyticsEvent("form_completed", { feature: "garage" });
+            }
+            setAllowExit(true);
+            await qc.invalidateQueries({ queryKey: [user!, "vehicles"] });
+            toast(t("saved"), "success");
+            disablePrevention();
+            if (router.canGoBack()) router.back();
+            else router.replace("/garage");
+          } catch (e) {
+            setError(e instanceof Error ? e.message : String(e));
+          } finally {
+            setBusy(false);
+          }
+        },
+        (errors) =>
+          setError(
+            Object.values(errors)
+              .map((e) => e?.message)
+              .join("\n"),
+          ),
+      )();
+    } finally {
+      savingRef.current = false;
+    }
+  };
   const next = async () => {
     if (busy || !ready) return;
     if (!supportsVehicle(values.category)) {
@@ -327,7 +336,8 @@ export default function VehicleForm() {
       {values.energy_type === "OTHER" && (
         <AppText muted>{t("vehicleFuelOtherHelp")}</AppText>
       )}
-      {values.energy_type === "HYBRID" && (
+      {(values.energy_type === "HYBRID" ||
+        values.energy_type === "PLUGIN_HYBRID") && (
         <AppText muted>{t("fuelHybridHelp")}</AppText>
       )}
       {id && <AppText muted>{t("vehicleFuelChangeHelp")}</AppText>}
@@ -350,24 +360,28 @@ export default function VehicleForm() {
     setPickerSubtype(values.subtype ?? "");
     setImagePickerOpen(true);
   };
-  const applyImagePicker = () => {
+  const applyImagePicker = (selectedSubtype = pickerSubtype) => {
     form.setValue("category", pickerCategory, {
       shouldDirty: true,
       shouldValidate: true,
     });
-    form.setValue("subtype", pickerSubtype, {
+    form.setValue("subtype", selectedSubtype, {
       shouldDirty: true,
       shouldValidate: true,
     });
     if (
-      !allowedMeterModes(pickerCategory, pickerSubtype).includes(
+      !allowedMeterModes(pickerCategory, selectedSubtype).includes(
         values.meter_mode,
       )
     ) {
-      form.setValue("meter_mode", defaultMeter(pickerCategory, pickerSubtype), {
-        shouldDirty: true,
-        shouldValidate: true,
-      });
+      form.setValue(
+        "meter_mode",
+        defaultMeter(pickerCategory, selectedSubtype),
+        {
+          shouldDirty: true,
+          shouldValidate: true,
+        },
+      );
     }
     setImagePickerOpen(false);
   };
@@ -459,38 +473,78 @@ export default function VehicleForm() {
             visible={imagePickerOpen}
             onClose={() => setImagePickerOpen(false)}
             title={t("subtypeStep")}
+            screenHeightFraction={0.75}
+            footerContent={
+              <AppButton
+                label={t("vehicleImagePickerUse")}
+                onPress={() => applyImagePicker()}
+              />
+            }
+            headerContent={
+              <View
+                accessibilityRole="radiogroup"
+                style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
+              >
+                {categories.filter(supportsVehicle).map((category) => {
+                  const selected = pickerCategory === category;
+                  return (
+                    <Pressable
+                      key={category}
+                      accessibilityRole="radio"
+                      accessibilityLabel={t(category)}
+                      accessibilityState={{ checked: selected }}
+                      onPress={() => {
+                        setPickerCategory(category);
+                        setPickerSubtype(
+                          subtypeOptions(category).some(
+                            (option) => option.id === pickerSubtype,
+                          )
+                            ? pickerSubtype
+                            : "",
+                        );
+                      }}
+                      style={({ pressed }) => ({
+                        flexBasis: "30%",
+                        flexGrow: 1,
+                        minWidth: 0,
+                        minHeight: 52,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        paddingHorizontal: 4,
+                        paddingVertical: 6,
+                        borderWidth: selected ? 2 : 1,
+                        borderColor: selected ? colors.primary : colors.line,
+                        borderRadius: 12,
+                        backgroundColor: selected
+                          ? colors.background
+                          : colors.surface,
+                        opacity: pressed ? 0.7 : 1,
+                      })}
+                    >
+                      <Text
+                        style={{
+                          color: selected ? colors.primary : colors.ink,
+                          fontSize: 13,
+                          fontWeight: selected ? "700" : "600",
+                          textAlign: "center",
+                        }}
+                      >
+                        {t(category)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            }
           >
-            <AppText muted>{t("vehicleImagePickerHint")}</AppText>
-            <SectionHeading title={t("categoryStep")} />
-            <VehicleChoiceGrid
-              options={categories.filter(supportsVehicle).map((category) => ({
-                id: category,
-                label: t(category),
-                image: vehicleArt(category, categoryArt[category]),
-              }))}
-              value={pickerCategory}
-              onChange={(selected) => {
-                const category = categories.find((item) => item === selected);
-                if (!category || !supportsVehicle(category)) return;
-                setPickerCategory(category);
-                setPickerSubtype(
-                  subtypeOptions(category).some(
-                    (option) => option.id === pickerSubtype,
-                  )
-                    ? pickerSubtype
-                    : "",
-                );
-              }}
-            />
             <VehicleSubtypeSelector
               key={pickerCategory}
               category={pickerCategory}
               value={pickerSubtype}
               onChange={setPickerSubtype}
-            />
-            <AppButton
-              label={t("vehicleImagePickerUse")}
-              onPress={applyImagePicker}
+              onDoublePress={(subtype) => applyImagePicker(subtype)}
+              compact
+              showSearch={false}
             />
           </Popup>
           {form.formState.errors.subtype?.message && (
@@ -509,8 +563,12 @@ export default function VehicleForm() {
           <AppText>{t("editEnergyLabel")}</AppText>
           <Choice
             compact
-            values={vehicleEnergyTypes}
-            value={values.energy_type}
+            values={vehicleEnergyChoices}
+            value={
+              values.energy_type === "PLUGIN_HYBRID"
+                ? "HYBRID"
+                : values.energy_type
+            }
             onChange={(energy) => {
               if (!busy)
                 form.setValue("energy_type", energy, { shouldDirty: true });
@@ -700,7 +758,17 @@ export default function VehicleForm() {
             <Choice
               compact
               values={["DIESEL", "PETROL", "PETROL_CNG", "ELECTRIC", "OTHER"]}
-              value={values.energy_type}
+              value={
+                [
+                  "DIESEL",
+                  "PETROL",
+                  "PETROL_CNG",
+                  "ELECTRIC",
+                  "OTHER",
+                ].includes(values.energy_type)
+                  ? values.energy_type
+                  : "OTHER"
+              }
               onChange={(v) => {
                 if (
                   [
@@ -720,7 +788,9 @@ export default function VehicleForm() {
                   );
               }}
             />
-            {values.energy_type === "OTHER" && (
+            {!["DIESEL", "PETROL", "PETROL_CNG", "ELECTRIC"].includes(
+              values.energy_type,
+            ) && (
               <DropdownField
                 label={t("uiOtherFuelOptions")}
                 disabled={busy || !ready}
@@ -730,14 +800,17 @@ export default function VehicleForm() {
                   "LPG",
                   "PETROL_LPG",
                   "HYBRID",
-                  "PLUGIN_HYBRID",
                   "DIESEL_HYBRID",
                   "HYDROGEN",
                 ].map((fuel) => ({
                   value: fuel,
                   label: t(fuel as Parameters<typeof t>[0]),
                 }))}
-                value={values.energy_type}
+                value={
+                  values.energy_type === "PLUGIN_HYBRID"
+                    ? "HYBRID"
+                    : values.energy_type
+                }
                 onChange={(fuel) =>
                   form.setValue(
                     "energy_type",

@@ -13,6 +13,10 @@ export const vehicleEnergyTypes = [
   "HYDROGEN",
   "OTHER",
 ] as const;
+/** Keep the legacy plug-in profile readable, but offer one petrol/electric hybrid choice. */
+export const vehicleEnergyChoices = vehicleEnergyTypes.filter(
+  (type) => type !== "PLUGIN_HYBRID",
+);
 export const fuelTypes = [
   "DIESEL",
   "PETROL",
@@ -30,7 +34,7 @@ const allowed: Record<string, readonly FuelType[]> = {
   PETROL_CNG: ["PETROL", "CNG"],
   PETROL_LPG: ["PETROL", "LPG"],
   ELECTRIC: ["ELECTRIC"],
-  HYBRID: ["PETROL"],
+  HYBRID: ["PETROL", "ELECTRIC"],
   PLUGIN_HYBRID: ["PETROL", "ELECTRIC"],
   DIESEL_HYBRID: ["DIESEL"],
   CNG: ["CNG"],

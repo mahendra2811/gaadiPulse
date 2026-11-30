@@ -1,5 +1,5 @@
 import { SquareArtwork } from "@/src/components/ui/SquareArtwork";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import type { ImageSourcePropType } from "react-native";
 import { useTheme } from "@/src/lib/theme";
@@ -11,18 +11,28 @@ export function VehicleChoiceGrid({
   options,
   value,
   onChange,
+  onDoublePress,
   disabled = false,
+  compact = false,
 }: {
   options: Option[];
   value: string;
   onChange: (id: string) => void;
+  onDoublePress?: (id: string) => void;
   disabled?: boolean;
+  compact?: boolean;
 }) {
   const colors = useTheme();
   const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(0);
-  const columns =
-    width >= 540 && fontScale < 1.5
+  const lastPress = useRef<{ id: string; at: number } | null>(null);
+  const columns = compact
+    ? width >= 240 && fontScale < 1.5
+      ? 3
+      : width < 180 || fontScale >= 1.8
+        ? 1
+        : 2
+    : width >= 540 && fontScale < 1.5
       ? 3
       : width < 260 || fontScale >= 1.8
         ? 1
@@ -49,7 +59,19 @@ export function VehicleChoiceGrid({
             accessibilityRole="radio"
             accessibilityLabel={option.label}
             accessibilityState={{ checked: selected, disabled }}
-            onPress={() => onChange(option.id)}
+            onPress={() => {
+              const now = Date.now();
+              const previous = lastPress.current;
+              const doublePress =
+                onDoublePress &&
+                previous?.id === option.id &&
+                now - previous.at <= 400;
+              lastPress.current = doublePress
+                ? null
+                : { id: option.id, at: now };
+              onChange(option.id);
+              if (doublePress) onDoublePress(option.id);
+            }}
             style={({ pressed }) => ({
               width: cardWidth,
               minWidth: 0,
@@ -65,7 +87,9 @@ export function VehicleChoiceGrid({
             <View
               style={{
                 // A square image + roughly 10% caption; grow for wrapped text.
-                minHeight: Math.max(24, ((cardWidth ?? 160) - 4) / 9),
+                minHeight: compact
+                  ? 34
+                  : Math.max(24, ((cardWidth ?? 160) - 4) / 9),
                 paddingHorizontal: 6,
                 paddingVertical: 3,
                 borderTopWidth: 1,
@@ -75,7 +99,7 @@ export function VehicleChoiceGrid({
             >
               <Text
                 style={{
-                  fontSize: 14,
+                  fontSize: compact ? 12 : 14,
                   fontWeight: "600",
                   color: colors.ink,
                   textAlign: "center",

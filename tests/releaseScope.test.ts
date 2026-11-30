@@ -62,7 +62,7 @@ describe("release boundaries", () => {
     });
     expect(allowedFuelTypes("ELECTRIC")).toEqual(["ELECTRIC"]);
     expect(allowedFuelTypes("PLUGIN_HYBRID")).toEqual(["PETROL", "ELECTRIC"]);
-    expect(allowedFuelTypes("HYBRID")).toEqual(["PETROL"]);
+    expect(allowedFuelTypes("HYBRID")).toEqual(["PETROL", "ELECTRIC"]);
     expect(allowedFuelTypes("PETROL_CNG")).toEqual(["PETROL", "CNG"]);
     expect(fuelUnit("CNG")).toBe("KG");
     expect(fuelUnit("LPG")).toBe("L");

@@ -39,15 +39,21 @@ if (new Set(ids).size !== ids.length || rows.length !== 72)
   throw new Error(
     `Unexpected artwork plan: ${rows.length} entries or duplicate IDs`,
   );
-const current = readdirSync(root).filter((name) => name.endsWith(".png"));
-for (const name of current)
-  if (!ids.includes(name.slice(0, -4)))
-    throw new Error(`Missing legacy ID: ${name}`);
-for (const row of rows.filter(
-  (item) => item.status === "R" || item.status === "N",
-))
-  if (!readdirSync(join(root, "v3/runtime")).includes(`${row.id}.png`))
-    throw new Error(`Missing new image: ${row.id}`);
+const legacyVisuals = {
+  electric_motorcycle: "motorcycle",
+  electric_scooter: "scooter",
+  electric_car: "hatchback",
+  hybrid_car: "sedan",
+  taxi: "sedan",
+  truck: "medium_truck",
+  trailer: "trailer",
+};
+const runtime = readdirSync(join(root, "v3/runtime"));
+for (const row of rows) {
+  const imageId = legacyVisuals[row.id] ?? row.id;
+  if (!runtime.includes(`${imageId}.png`))
+    throw new Error(`Missing transparent image: ${row.id} → ${imageId}`);
+}
 
 const modes = new Map([
   ...[
@@ -113,7 +119,7 @@ const lines = [
   "export const VEHICLE_SUBTYPE_IMAGES = {",
   ...rows.map(
     (row) =>
-      `  ${row.id}: require("./${["R", "N"].includes(row.status) ? "v3/runtime/" : ""}${row.id}.png"),`,
+      `  ${row.id}: require("./v3/runtime/${legacyVisuals[row.id] ?? row.id}.png"),`,
   ),
   "} as const satisfies Record<string, ImageSourcePropType>;",
   "",

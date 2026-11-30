@@ -1,12 +1,12 @@
 # GaadiPulse — Vehicle Subtypes (v3)
 
-The structural catalog, exact green palette, prompt recipe, and quality target are in [REFINEMENT_PLAN.md](REFINEMENT_PLAN.md). The v3 set contains 64 individually generated transparent 3D-style renders, with 512 × 512 app exports under `v3/runtime/` and 1254 × 1254 native sources under `v3/masters/`. These are not native 4K images.
+The structural catalog, prompt recipe, and quality target are in [REFINEMENT_PLAN.md](REFINEMENT_PLAN.md). The v3 set contains 64 individually generated transparent 3D-style structural renders plus transparent trailer and generic fallback images. App exports are 512 × 512 under `v3/runtime/`; the source renders are not native 4K images.
 
 This folder is the installed subtype artwork source for the Add Vehicle picker and vehicle cards. The v3 subtype images are structural illustrations, not exact make/model photographs. Five optional model-specific artworks live in `assets/vehicle-models/`.
 
 ## What is included
 
-- **64** new square **512 × 512 transparent PNG** structural subtype pictures, plus the seven legacy subtype pictures and `other` fallback retained for saved vehicles.
+- **64** selectable square **512 × 512 transparent PNG** structural subtype pictures. Seven saved legacy IDs map to matching transparent v3 pictures; `trailer` has a transparent standalone render and `other` has a transparent three-dot fallback. The old background-bearing v2 PNG files were removed.
 - `index.ts`: **static** Expo/Metro-friendly asset registry using `require('./filename.png')`. Do not construct dynamic `require()` paths at runtime.
 - `vehicle-catalog.v3.json`: 64 visible structural subtype choices in the six persisted app categories and their meter suggestions. `vehicle-catalog.v2.json` remains for old saved subtype labels.
 
@@ -34,7 +34,7 @@ Import a subtype image from the static registry. The existing `SquareArtwork` co
 
 ## Technical notes
 
-The original v2 pictures were cropped from composition sheets and remain only where needed for legacy IDs. Each v3 picture was generated individually at 1254 × 1254, then downscaled for phone cards. Generation provenance and visual specifications are documented in [REFINEMENT_PLAN.md](REFINEMENT_PLAN.md).
+The original v2 pictures were cropped from composition sheets and had baked-in circular backdrops, so they were removed. Their saved subtype IDs remain supported by the registry. The selectable v3 pictures were generated individually at 1254 × 1254, then downscaled for phone cards; the replacement trailer source uses a wider canvas. Generation provenance and visual specifications are documented in [REFINEMENT_PLAN.md](REFINEMENT_PLAN.md).
 
 ## License / use
 

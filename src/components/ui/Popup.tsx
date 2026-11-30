@@ -56,12 +56,18 @@ export function Popup({
   onClose,
   children,
   title,
+  headerContent,
+  footerContent,
+  screenHeightFraction,
   maxWidth = 480,
 }: {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
   title?: string;
+  headerContent?: ReactNode;
+  footerContent?: ReactNode;
+  screenHeightFraction?: number;
   maxWidth?: number;
 }) {
   const c = useTheme();
@@ -72,6 +78,10 @@ export function Popup({
   const reduced = useReducedMotion();
   const inset = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  const availableHeight = Math.max(
+    120,
+    height - inset.top - inset.bottom - (Platform.OS === "web" ? 32 : 48),
+  );
   return (
     <Modal
       visible={visible}
@@ -106,13 +116,10 @@ export function Popup({
             style={{
               width: "100%",
               maxWidth,
-              maxHeight: Math.max(
-                120,
-                height -
-                  inset.top -
-                  inset.bottom -
-                  (Platform.OS === "web" ? 32 : 48),
-              ),
+              height: screenHeightFraction
+                ? Math.min(height * screenHeightFraction, availableHeight)
+                : undefined,
+              maxHeight: availableHeight,
               flexShrink: 1,
               borderRadius: 22,
               borderWidth: 1,
@@ -162,14 +169,20 @@ export function Popup({
                 <Ionicons name="close" size={22} color={c.ink} />
               </Pressable>
             </View>
+            {headerContent}
             <ScrollView
-              style={{ flexGrow: 0, flexShrink: 1 }}
+              style={
+                screenHeightFraction
+                  ? { flex: 1 }
+                  : { flexGrow: 0, flexShrink: 1 }
+              }
               contentContainerStyle={{ gap: 12 }}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
             >
               {children}
             </ScrollView>
+            {footerContent}
           </View>
         </View>
       </KeyboardAvoidingView>

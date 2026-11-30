@@ -1,5 +1,11 @@
 # Vehicle artwork and catalog handoff — 30 November 2026
 
+## Background removal follow-up
+
+The shared `SquareArtwork` no longer draws a circular disc. The 43 older root-level v2 PNGs with baked-in backdrops were removed at the user's request. Seven legacy subtype IDs remain in the static registry and use matching transparent v3 pictures; `trailer` and `other` now have separate transparent replacements. No saved vehicle subtype values or database rows were changed. New imagery can be created later as needed.
+
+Follow-up checks: `node scripts/build-vehicle-art.mjs`, `npm run typecheck`, `npm run lint`, Prettier on changed files, `git diff --check`, 66 runtime PNG alpha/corner checks, and `npx expo export --platform android --output-dir /tmp/gaadipulse-no-circle-export` all passed. This export is a bundle smoke test; device visual acceptance remains open.
+
 ## Delivered
 
 - Generated 64 individual structural subtype renders and five optional model-specific renders. All source files are transparent 1254 × 1254 PNGs. App exports are transparent 512 × 512 PNGs.

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   allowedFuelTypes,
   fuelUnit,
+  vehicleEnergyChoices,
   vehicleEnergyTypes,
 } from "@/src/features/garage/energy";
 import {
@@ -30,7 +31,7 @@ describe("vehicle setup choices", () => {
       PETROL_CNG: ["PETROL:L", "CNG:KG"],
       PETROL_LPG: ["PETROL:L", "LPG:L"],
       ELECTRIC: ["ELECTRIC:KWH"],
-      HYBRID: ["PETROL:L"],
+      HYBRID: ["PETROL:L", "ELECTRIC:KWH"],
       PLUGIN_HYBRID: ["PETROL:L", "ELECTRIC:KWH"],
       DIESEL_HYBRID: ["DIESEL:L"],
       CNG: ["CNG:KG"],
@@ -42,6 +43,11 @@ describe("vehicle setup choices", () => {
       expect(
         allowedFuelTypes(profile).map((fuel) => `${fuel}:${fuelUnit(fuel)}`),
       ).toEqual(expected[profile]);
+    expect(vehicleEnergyChoices).toContain("HYBRID");
+    expect(vehicleEnergyChoices).not.toContain("PLUGIN_HYBRID");
+    expect(
+      vehicleSchema.shape.energy_type.safeParse("PLUGIN_HYBRID").success,
+    ).toBe(true);
   });
   it("requires a name, registration, or model while allowing optional make and starting readings", () => {
     const data = {

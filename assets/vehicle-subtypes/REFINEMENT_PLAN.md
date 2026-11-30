@@ -2,6 +2,8 @@
 
 **Plan created 29 November 2026; implementation updated 30 November 2026.** All 64 selectable structural renders have now been generated individually and exported as 512 × 512 transparent PNGs. The built-in generator produced 1254 × 1254 native masters, so these are **not native 4K** images. The original 4K specification below remains a future quality target, not a completed claim. Five additional unbranded model-specific renders live in `assets/vehicle-models/`.
 
+**Background update:** The user removed the circular backdrop from the app. All active subtype registry entries now use transparent runtime assets; seven saved legacy IDs resolve to transparent equivalents, with a separate transparent trailer render and no-disc `other` symbol. The 43 older v2 PNGs with baked-in backgrounds were removed. Earlier circle/composite guidance below is historical and is superseded by this update; any future image must have a transparent background and no backdrop disc.
+
 ## 1. What is in the app today
 
 - The folder contains **43 PNG files**, all **512 × 512, RGB**, plus a static Metro `require()` registry and `vehicle-catalog.v2.json`. The current file corners are uniformly RGB `249,252,251` (`#F9FCFB`); the pale circular scenery inside the files varies by picture. They are upscaled from composition sheets, so 512 pixels is the file size, not proof of native 512-pixel detail or a 4K master.

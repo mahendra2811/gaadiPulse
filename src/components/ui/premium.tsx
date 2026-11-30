@@ -73,6 +73,7 @@ export function MotionPress({
   disabled = false,
   expanded,
   selected,
+  fill = false,
 }: {
   children: ReactNode;
   onPress: () => void;
@@ -81,6 +82,7 @@ export function MotionPress({
   disabled?: boolean;
   expanded?: boolean;
   selected?: boolean;
+  fill?: boolean;
 }) {
   const reduced = useReducedMotion();
   const [scale] = useState(() => new Animated.Value(1));
@@ -108,6 +110,7 @@ export function MotionPress({
         onPressIn={() => animate(0.97)}
         onPressOut={() => animate(1)}
         style={({ pressed }) => ({
+          flex: fill ? 1 : undefined,
           opacity: disabled ? 0.5 : pressed ? 0.82 : 1,
         })}
       >

@@ -8,6 +8,7 @@ import {
 } from "@/src/features/auth/routing";
 import { AppState, View, Appearance, Platform } from "react-native";
 import { AuthLayout } from "@/src/features/auth/AuthLayout";
+import { StartupLoader } from "@/src/components/ui/StartupLoader";
 import { useConnectivity } from "@/src/lib/connectivity";
 import { ErrorBoundary } from "@/src/components/ui/ErrorBoundary";
 import "react-native-gesture-handler";
@@ -32,7 +33,6 @@ import {
   ToastProvider,
   Screen,
   ErrorState,
-  Skeleton,
   AppText,
   AppButton,
 } from "@/src/components/ui";
@@ -320,13 +320,7 @@ function Routes() {
   if (auth.loading && !auth.session && !auth.development)
     return (
       <ThemeContext.Provider value="system">
-        <AuthLayout
-          title={t("authRestoreTitle")}
-          subtitle={t("authRestoreHint")}
-          loading
-        >
-          <Skeleton />
-        </AuthLayout>
+        <StartupLoader />
       </ThemeContext.Provider>
     );
   if (auth.error && !auth.session && !auth.development)
@@ -347,13 +341,7 @@ function Routes() {
   )
     return (
       <ThemeContext.Provider value="system">
-        <AuthLayout
-          title={t("authRestoreTitle")}
-          subtitle={t("authRestoreHint")}
-          loading
-        >
-          <Skeleton />
-        </AuthLayout>
+        <StartupLoader />
       </ThemeContext.Provider>
     );
   if (

@@ -365,3 +365,27 @@ The edit vehicle screen opens the shared popup from its vehicle type picture row
 ### Structural and model-specific vehicle artwork — 2026-11-30
 
 Use 64 distinct structural subtype images across the six existing persisted vehicle categories. Light/heavy commercial and construction/site equipment are picker sections, not new database categories. Keep seven redundant legacy subtype IDs and the generic fallback readable for saved vehicles; no vehicle rows are rewritten. Add five optional unbranded model-specific pictures (Hero Splendor, Royal Enfield Bullet, Mahindra Scorpio, Toyota Fortuner, Mahindra Bolero Camper) selected from entered make/model text, with subtype art as the fallback. The model pictures do not become subtype choices. Keep the square `contain` card and use the shared mint circle behind transparent art. Generated sources are natively 1254 × 1254, so the requested native 4K quality target remains unmet; 512 × 512 app exports were verified. No photo upload, database image field, or remote image dependency is introduced.
+
+### Vehicle artwork background removal — 2026-11-30
+
+Supersedes the mint-circle portion of the artwork decision above. Vehicle pictures now appear as transparent cutouts without a circular backdrop in `SquareArtwork`. Remove the 43 old root-level v2 PNGs that had baked-in circles. Preserve saved subtype IDs by mapping their artwork registry entries to structurally matching transparent v3 files; a transparent standalone trailer and no-disc generic fallback cover the remaining two cases. No database values or user records change. Future replacement pictures should also have transparent backgrounds.
+
+### Garage card row heights — 2026-11-30
+
+Let each Garage grid row take the height of its tallest vehicle card. Stretch the other cards and their full-card touch targets to that row height while keeping the existing responsive column widths. This accommodates optional registration and wrapped role details without imposing one oversized height on every row or clipping larger accessibility text.
+
+### Edit vehicle type picker layout — 2026-11-30
+
+Keep the six vehicle categories as text-only radio choices in two rows of three at the top of the edit popup. The category choices remain visible while the selected category's subtype images scroll below. Use a three-column image grid in this popup when the available width and text scale permit, falling back to fewer columns on narrow screens or larger accessibility text. Keep the creation wizard's larger image grid and the existing confirm-before-applying behavior.
+
+A second tap on the same subtype image within 400 ms applies the picture choice and closes the popup, returning to the edit form without saving the vehicle record. A single tap only selects the image. The popup's picture button applies the same local choice, and the form's Save button remains the only way to persist the edit. Prevent concurrent requests when that form Save button is used.
+
+Keep the edit picker at approximately 75% of the available screen height regardless of the selected category's item count. Its category choices and picture action remain fixed; only the subtype list scrolls. Clamp the height to the safe viewport when needed, including while the keyboard is open. Other shared popups keep their content-sized behavior.
+
+### Single petrol and electric Hybrid choice — 2026-11-30
+
+Offer one Hybrid (petrol + electric) vehicle fuel profile and remove Plug-in hybrid from new selection controls. Hybrid permits both petrol fills and electric charging in the client and fuel-profile trigger. Preserve the stored `PLUGIN_HYBRID` value and its fuel permissions for existing vehicles, and display it using the same Hybrid label rather than rewriting historical rows. The additive SQL migration must be applied before production Hybrid charging is enabled.
+
+### Branded startup loading state — 2026-11-30
+
+During initial sign-in restoration, profile loading and first-run routing, show the app icon with an indeterminate circular loader over a softened, data-free Home silhouette. Do not show the brief “Opening your garage” auth card or a generic row skeleton during startup. Keep error and retry states explicit. The loader follows actual pending work and has no artificial minimum duration or fabricated percentage; on reduced-motion devices the ring remains static.

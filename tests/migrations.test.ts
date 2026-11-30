@@ -395,6 +395,7 @@ it("applies the linked project's missing migrations after its recorded versions"
       ...all.filter((file) => /^2026110500(13|14|16|18)/.test(file)),
       ...all.filter((file) => /^2026112000/.test(file)),
       ...all.filter((file) => /^2026112800/.test(file)),
+      ...all.filter((file) => /^2026113000/.test(file)),
     ];
     expect(applyOrder).toHaveLength(all.length);
     for (const file of applyOrder)

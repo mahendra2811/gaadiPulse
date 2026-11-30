@@ -11,12 +11,18 @@ export function VehicleSubtypeSelector({
   category,
   value,
   onChange,
+  onDoublePress,
   disabled = false,
+  compact = false,
+  showSearch = true,
 }: {
   category: string;
   value: string;
   onChange: (id: string) => void;
+  onDoublePress?: (id: string) => void;
   disabled?: boolean;
+  compact?: boolean;
+  showSearch?: boolean;
 }) {
   const [search, setSearch] = useState("");
   const options = subtypeOptions(category);
@@ -39,11 +45,13 @@ export function VehicleSubtypeSelector({
   };
   return (
     <View style={{ gap: 10 }}>
-      <SearchField
-        label={t("subtypeSearch")}
-        value={search}
-        onChange={setSearch}
-      />
+      {showSearch && (
+        <SearchField
+          label={t("subtypeSearch")}
+          value={search}
+          onChange={setSearch}
+        />
+      )}
       {(grouped ? sections : [""]).map((section) => (
         <View key={section} style={{ gap: 8 }}>
           {grouped && sectionKeys[section] && (
@@ -59,7 +67,9 @@ export function VehicleSubtypeSelector({
               }))}
             value={manual ? "other" : value}
             disabled={disabled}
+            compact={compact}
             onChange={onChange}
+            onDoublePress={onDoublePress}
           />
         </View>
       ))}

@@ -2,10 +2,18 @@
 
 ## Current editing rule
 
-For now, edit translation strings only in `en.json` and `hi.json`. Do not add,
-change, reformat, or remove content in any other language catalog (`*.json`).
-All other locales use `en.json` at runtime until translation work is explicitly
-resumed. Keep their files untouched.
+By default, edit translation strings only in `en.json`. Do not add, change,
+reformat, regenerate, or remove content in any other locale file unless the
+user explicitly names the language or file to change. An explicit request for
+one language authorizes only that language's catalog. `README.md` and
+`changes.md` may also be updated for locale documentation and change tracking;
+all other files in this directory, including `hi.json`, other catalogs,
+`registry.json`, and `catalogs.ts`, remain unchanged unless separately
+authorized. All unfinished locale strings resolve to English at runtime.
+
+Record locale edits in [`changes.md`](changes.md) using a concise field/key
+label and a status such as “changed” or “updated.” Do not include detailed
+descriptions of the changes.
 
 This directory contains 45 catalogs: English plus 44 non-English languages. All 45 are available in onboarding and Settings. `en.json` is the source of truth. A locale whose catalog is unfinished remains selectable but displays English for missing or blank translations until that language is completed. The checkboxes below track verified catalog completion, not whether a language can be selected.
 
@@ -121,7 +129,7 @@ Avoid logging tokens, passwords and personal informationStatus |
 | [ ] | German | de-DE | `de.json` | In progress: 49/1,232; English fallback |
 | [ ] | Gujarati | gu-IN | `gu.json` | Translation pending; English fallback |
 | [ ] | Hebrew | he-IL | `he.json` | Translation pending; English fallback |
-| [ ] | Hindi | hi-IN | `hi.json` | In progress; missing strings use English fallback |
+| [x] | Hindi | hi-IN | `hi.json` | Complete; validated catalog |
 | [ ] | Indonesian | id-ID | `id.json` | Translation pending; English fallback |
 | [ ] | Italian | it-IT | `it.json` | In progress: 49/1,232; English fallback |
 | [ ] | Japanese | ja-JP | `ja.json` | Translation pending; English fallback |
@@ -183,18 +191,16 @@ loaded by the app.
 
 ### Add, edit, remove, or rename a key
 
-1. Add the semantic key to the appropriate domain in `en.json`. Keep key names
+1. Add, update, remove, or rename the semantic key in `en.json`. Keep key names
    stable and avoid using the English sentence itself as a key.
-2. Translate required English and Hindi copy in `en.json` and `hi.json` in the
-   same change. Preserve every `{placeholder}` exactly; do not translate user
-   values, IDs, units, API values, or product names.
-3. Other partial locales may omit new keys and use runtime English fallback;
-   the coverage checker reports missing keys as untranslated. Do not edit those
+2. Do not change another locale catalog as part of this edit unless the user
+   explicitly names that language or file. Preserve placeholders in English;
+   do not translate user values, IDs, units, API values, or product names.
+3. Other locales may use runtime English fallback for missing keys. Do not edit
    catalogs just to add blank placeholders. Complete catalogs must contain all
    keys and have no blank translations.
-4. Remove or rename a key in English and Hindi in the same change. Run
-   `npm run i18n:check:required` and the general `npm run i18n:check` before
-   merging.
+4. Record the changed field/key in `changes.md` with a brief “changed” or
+   “updated” status. Run the applicable i18n checks when validation is requested.
 
 ### Add, enable, disable, or remove a locale
 
@@ -223,11 +229,11 @@ loaded by the app.
 
 ### Add or remove a domain section
 
-Add the section to English and all catalogs together, or remove it from all of
-them in one change. Use domain names such as `fuel`, `expenses`, or `members`;
-do not put metadata or translator notes inside a domain. Keep runtime metadata
-in `registry.json` and documented root fields only. `npm run i18n:check` catches
-missing/extra paths and placeholder drift.
+Add or remove the section in `en.json`. Update a non-English catalog only when
+the user explicitly authorizes that language. Use domain names such as `fuel`,
+`expenses`, or `members`; do not put metadata or translator notes inside a
+domain. Keep runtime metadata in `registry.json` and documented root fields
+only. `npm run i18n:check` catches missing/extra paths and placeholder drift.
 
 ### Validation and release gate
 

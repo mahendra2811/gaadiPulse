@@ -521,15 +521,130 @@ export function Sheet({
   visible,
   onClose,
   children,
+  title,
+  showCloseButton = true,
 }: {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
+  title?: string;
+  showCloseButton?: boolean;
 }) {
   return (
-    <Popup visible={visible} onClose={onClose}>
+    <Popup
+      visible={visible}
+      onClose={onClose}
+      title={title}
+      showCloseButton={showCloseButton}
+    >
       {children}
     </Popup>
+  );
+}
+
+export function SheetSubheading({
+  title,
+  value,
+  detail,
+  onEdit,
+  onDelete,
+  onReminder,
+  editLabel,
+  deleteLabel,
+  reminderLabel,
+}: {
+  title: string;
+  value?: string;
+  detail?: string;
+  onEdit?: () => void;
+  onDelete?: () => void;
+  onReminder?: () => void;
+  editLabel?: string;
+  deleteLabel?: string;
+  reminderLabel?: string;
+}) {
+  const colors = useTheme();
+  return (
+    <Card
+      style={{
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+      }}
+    >
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        {value ? (
+          <Text style={{ color: colors.ink, fontSize: 23, fontWeight: "800" }}>
+            {value}
+          </Text>
+        ) : (
+          <Text
+            accessibilityRole="header"
+            style={{ color: colors.ink, fontSize: 16, fontWeight: "700" }}
+          >
+            {title}
+          </Text>
+        )}
+        {!!detail && (
+          <Text style={{ color: colors.muted, fontSize: 13, fontWeight: "500" }}>
+            {detail}
+          </Text>
+        )}
+      </View>
+      {onEdit && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={editLabel ?? t("edit")}
+          onPress={onEdit}
+          style={({ pressed }) => ({
+            width: 56,
+            height: 56,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 14,
+            backgroundColor: pressed ? colors.background : "transparent",
+          })}
+        >
+          <Ionicons name="create-outline" size={22} color={colors.primary} />
+        </Pressable>
+      )}
+      {onDelete && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={deleteLabel ?? t("deleteRecord")}
+          onPress={onDelete}
+          style={({ pressed }) => ({
+            width: 56,
+            height: 56,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 14,
+            backgroundColor: pressed ? colors.background : "transparent",
+          })}
+        >
+          <Ionicons name="trash-outline" size={22} color={colors.danger} />
+        </Pressable>
+      )}
+      {onReminder && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={reminderLabel ?? t("reminders")}
+          onPress={onReminder}
+          style={({ pressed }) => ({
+            width: 56,
+            height: 56,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 14,
+            backgroundColor: pressed ? colors.background : "transparent",
+          })}
+        >
+          <Ionicons name="alarm-outline" size={22} color={colors.primary} />
+        </Pressable>
+      )}
+    </Card>
   );
 }
 

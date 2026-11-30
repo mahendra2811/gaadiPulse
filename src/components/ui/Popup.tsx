@@ -56,6 +56,7 @@ export function Popup({
   onClose,
   children,
   title,
+  showCloseButton = true,
   headerContent,
   footerContent,
   screenHeightFraction,
@@ -65,6 +66,7 @@ export function Popup({
   onClose: () => void;
   children: ReactNode;
   title?: string;
+  showCloseButton?: boolean;
   headerContent?: ReactNode;
   footerContent?: ReactNode;
   screenHeightFraction?: number;
@@ -134,41 +136,45 @@ export function Popup({
               elevation: 12,
             }}
           >
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-            >
-              {title && (
-                <Text
-                  accessibilityRole="header"
-                  style={{
-                    flex: 1,
-                    color: c.ink,
-                    fontSize: 18,
-                    fontWeight: "700",
-                  }}
-                >
-                  {title}
-                </Text>
-              )}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t("closePopup")}
-                onPress={onClose}
-                hitSlop={2}
-                style={({ pressed }) => ({
-                  marginLeft: "auto",
-                  width: 56,
-                  height: 56,
-                  borderRadius: 22,
-                  backgroundColor: c.background,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  opacity: pressed ? 0.6 : 1,
-                })}
+            {(title || showCloseButton) && (
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
               >
-                <Ionicons name="close" size={22} color={c.ink} />
-              </Pressable>
-            </View>
+                {title && (
+                  <Text
+                    accessibilityRole="header"
+                    style={{
+                      flex: 1,
+                      color: c.ink,
+                      fontSize: 18,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {title}
+                  </Text>
+                )}
+                {showCloseButton && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("closePopup")}
+                    onPress={onClose}
+                    hitSlop={2}
+                    style={({ pressed }) => ({
+                      marginLeft: "auto",
+                      width: 56,
+                      height: 56,
+                      borderRadius: 22,
+                      backgroundColor: c.background,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      opacity: pressed ? 0.6 : 1,
+                    })}
+                  >
+                    <Ionicons name="close" size={22} color={c.ink} />
+                  </Pressable>
+                )}
+              </View>
+            )}
             {headerContent}
             <ScrollView
               style={

@@ -135,11 +135,10 @@ export function RecordCard({
     const title = String(row.payload.title ?? "");
     const category = String(row.payload.category ?? "");
     const categoryLabel = r(category as keyof typeof recordCopy) ?? category;
-    const energyLabel = r(energy as keyof typeof recordCopy) ?? energy;
     const secondaryLabel =
       kind === "expenses"
         ? categoryLabel
-        : [energyLabel, fillLabel].filter(Boolean).join(" · ");
+        : fillLabel;
     const primaryDetail = kind === "expenses" ? title : quantityLabel;
     const amount = recordMoney(row.payload);
     const date = recordDate(row, kind, timezone);

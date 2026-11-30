@@ -42,7 +42,7 @@ function safePaise(value: unknown) {
 function pageFromLegacy(
   rows: Awaited<ReturnType<typeof listRecords>>,
   filters: ExpenseFilters,
-  cursor: Cursor,
+  cursor: Cursor
 ): ExpensePage {
   const filtered = rows
     .filter((row) => {
@@ -58,9 +58,7 @@ function pageFromLegacy(
       );
     })
     .sort(
-      (a, b) =>
-        Date.parse(b.created_at) - Date.parse(a.created_at) ||
-        b.id.localeCompare(a.id),
+      (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id.localeCompare(a.id)
     );
   const pageRows = cursor
     ? filtered.filter((row) => {
@@ -75,9 +73,9 @@ function pageFromLegacy(
       BigInt(
         !filters.currency || recordCurrency(row.payload) === filters.currency
           ? recordMinorAmount(row.payload)
-          : 0,
+          : 0
       ),
-    0n,
+    0n
   );
   return {
     rows: pageRows.slice(0, pageSize),
@@ -97,37 +95,29 @@ export function useExpenseHistory(
     | undefined,
   enabled: boolean,
   allowed: boolean,
-  filters: ExpenseFilters,
+  filters: ExpenseFilters
 ) {
   const user = useAccountId();
   const { development } = useSession();
   const online = useSyncExternalStore(
     (changed) => onlineManager.subscribe(changed),
     () => onlineManager.isOnline(),
-    () => true,
+    () => true
   );
   const query = useInfiniteQuery({
-    queryKey: [
-      user,
-      vehicle?.id,
-      "expense-history",
-      vehicle?.role,
-      filters,
-      allowed,
-    ],
+    queryKey: [user, vehicle?.id, "expense-history", vehicle?.role, filters, allowed],
     enabled: !!user && !!vehicle && enabled,
     staleTime: 30_000,
     gcTime: 5 * 60_000,
     initialPageParam: null as Cursor,
     queryFn: async ({ pageParam, signal }) => {
       if (!allowed) throw new Error("PERMISSION_DENIED");
-      if (!development && !onlineManager.isOnline())
-        throw new Error(t("networkError"));
+      if (!development && !onlineManager.isOnline()) throw new Error(t("networkError"));
       if (development) {
         return pageFromLegacy(
           await listRecords(user!, vehicle!.id, "expenses", true),
           filters,
-          pageParam,
+          pageParam
         );
       }
       let request = client().rpc("expense_history_page", {
@@ -142,14 +132,10 @@ export function useExpenseHistory(
       if ("abortSignal" in request) request = request.abortSignal(signal);
       const { data, error } = await request;
       if (error) throw new Error(error.message);
-      if (!data || typeof data !== "object")
-        throw new Error("EXPENSE_HISTORY_RESPONSE_INVALID");
+      if (!data || typeof data !== "object") throw new Error("EXPENSE_HISTORY_RESPONSE_INVALID");
       const result = data as unknown as ExpenseRpcPage;
       const rows = recordSchema.array().parse(result.rows);
-      if (
-        !Number.isSafeInteger(Number(result.count)) ||
-        Number(result.count) < 0
-      )
+      if (!Number.isSafeInteger(Number(result.count)) || Number(result.count) < 0)
         throw new Error("EXPENSE_HISTORY_COUNT_INVALID");
       return {
         rows,
@@ -160,9 +146,7 @@ export function useExpenseHistory(
     getNextPageParam: (last, pages): Cursor | undefined => {
       const loaded = pages.reduce((sum, page) => sum + page.rows.length, 0);
       const row = last.rows.at(-1);
-      return loaded < last.count && row
-        ? { created_at: row.created_at, id: row.id }
-        : undefined;
+      return loaded < last.count && row ? { created_at: row.created_at, id: row.id } : undefined;
     },
   });
   const pages = query.data?.pages ?? [];

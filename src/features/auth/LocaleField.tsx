@@ -23,24 +23,20 @@ export function LocaleField({
       <SearchPickerField
         label={t("language")}
         value={value}
-        valueLabel={
-          selected ? `${selected.englishName} (${selected.nativeName})` : ""
-        }
-        options={orderedLocales.map(
-          ({ code, englishName, nativeName, status }) => ({
-            value: code,
-            label: `${englishName} (${nativeName})`,
-            detail: status === "partial" ? t("localeHint") : undefined,
-          }),
-        )}
+        valueLabel={selected ? `${selected.englishName} (${selected.nativeName})` : ""}
+        options={orderedLocales.map(({ code, englishName, nativeName, status }) => ({
+          value: code,
+          label: `${englishName} (${nativeName})`,
+          detail: status === "partial" ? undefined : undefined,
+        }))}
         onChange={(next) => onChange(next as SupportedLocale)}
         disabled={disabled}
         searchLabel={t("languageSearch")}
         emptyLabel={t("languageNoResults")}
       />
-      {selected?.status === "partial" && (
+      {/* {selected?.status === "partial" && (
         <AppText muted>{t("localeHint")}</AppText>
-      )}
+      )} */}
     </View>
   );
 }

@@ -26,7 +26,7 @@ describe("locale registry and fallback", () => {
     );
     expect(t("languageSearch")).toBe("Search languages");
     setLocale("ar-SA");
-    expect(t("languageNoResults")).toBe("No languages match your search.");
+    expect(t("languageNoResults")).toBe("لا توجد لغات تطابق بحثك.");
     expect(localeOptions.map((option) => option.code)).not.toContain("brx-IN");
     expect(localeOptions.map((option) => option.code)).not.toContain("ks-IN");
   });

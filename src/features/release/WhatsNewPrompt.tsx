@@ -3,12 +3,16 @@ import { View } from "react-native";
 import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
 import { usePathname } from "expo-router";
-import { AppButton, AppText, Card } from "@/src/components/ui";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { AppButton, AppText } from "@/src/components/ui";
+import { Popup } from "@/src/components/ui/Popup";
 import { t } from "@/src/lib/i18n";
+import { useTheme } from "@/src/lib/theme";
 
 const SEEN_VERSION_KEY = "gaadipulse.whats-new.version.v1";
 
 export function WhatsNewPrompt() {
+  const c = useTheme();
   const isHome = usePathname() === "/";
   const version = Constants.expoConfig?.version;
   const [visible, setVisible] = useState(false);
@@ -29,7 +33,6 @@ export function WhatsNewPrompt() {
     };
   }, [isHome, version]);
 
-  if (!visible || !isHome) return null;
   const dismiss = async () => {
     setVisible(false);
     if (version) {
@@ -42,16 +45,44 @@ export function WhatsNewPrompt() {
   };
 
   return (
-    <View style={{ paddingHorizontal: 12, paddingTop: 8 }}>
-      <Card style={{ padding: 16, gap: 8 }}>
-        <AppText large>{t("whatsNewTitle")}</AppText>
-        <AppText muted>{t("whatsNewUpdates")}</AppText>
-        <AppText muted>{t("whatsNewReviews")}</AppText>
+    <Popup
+      visible={visible && isHome}
+      onClose={() => void dismiss()}
+      placement="center"
+      showCloseButton={false}
+      footerContent={
         <AppButton
           label={t("whatsNewDismiss")}
           onPress={() => void dismiss()}
         />
-      </Card>
-    </View>
+      }
+      headerContent={
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+            paddingBottom: 4,
+          }}
+        >
+          <View
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: 18,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: c.primary + "18",
+            }}
+          >
+            <Ionicons name="sparkles-outline" size={26} color={c.primary} />
+          </View>
+          <AppText large>{t("whatsNewTitle")}</AppText>
+        </View>
+      }
+    >
+      <AppText muted>{t("whatsNewUpdates")}</AppText>
+      <AppText muted>{t("whatsNewReviews")}</AppText>
+    </Popup>
   );
 }

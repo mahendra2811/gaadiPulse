@@ -12,7 +12,8 @@ type Shape =
   | "dashboard"
   | "reading"
   | "amount"
-  | "summary";
+  | "summary"
+  | "recordDetail";
 export function PageSkeleton({ shape }: { shape: Shape }) {
   const c = useTheme();
   const reduced = useReducedMotion();
@@ -177,6 +178,40 @@ export function PageSkeleton({ shape }: { shape: Shape }) {
           {box(24, "55%")}
           {box(10, "70%")}
         </View>
+      )}
+      {shape === "recordDetail" && (
+        <>
+          <View
+            style={{
+              padding: 16,
+              backgroundColor: c.surface,
+              borderWidth: 1,
+              borderColor: c.line,
+              borderRadius: 18,
+              gap: 12,
+            }}
+          >
+            {box(24, "46%")}
+            {box(12, "64%")}
+          </View>
+          <View
+            style={{
+              padding: 16,
+              backgroundColor: c.surface,
+              borderWidth: 1,
+              borderColor: c.line,
+              borderRadius: 18,
+              gap: 18,
+            }}
+          >
+            {[0, 1, 2, 3].map((i) => (
+              <View key={i} style={{ gap: 8 }}>
+                {box(11, "32%")}
+                {box(14, i % 2 === 0 ? "74%" : "56%")}
+              </View>
+            ))}
+          </View>
+        </>
       )}
       {shape === "amount" && box(24, "70%")}
       {shape === "reading" && (

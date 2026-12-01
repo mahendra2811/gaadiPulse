@@ -26,19 +26,16 @@ export function VehicleChoiceGrid({
   const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(0);
   const lastPress = useRef<{ id: string; at: number } | null>(null);
-  const columns = compact
-    ? width >= 240 && fontScale < 1.5
-      ? 3
-      : width < 180 || fontScale >= 1.8
-        ? 1
-        : 2
-    : width >= 540 && fontScale < 1.5
-      ? 3
-      : width < 260 || fontScale >= 1.8
-        ? 1
+  const columns =
+    width < 260 || fontScale >= 1.8
+      ? 1
+      : width >= 700 && fontScale < 1.5
+        ? 3
         : 2;
   const cardWidth =
-    width > 0 ? (width - (columns - 1) * 10) / columns : undefined;
+    width > 0
+      ? Math.min((width - (columns - 1) * 10) / columns, 360)
+      : undefined;
   return (
     <View
       accessibilityRole="radiogroup"
@@ -46,6 +43,7 @@ export function VehicleChoiceGrid({
       style={{
         flexDirection: "row",
         flexWrap: "wrap",
+        justifyContent: "center",
         gap: 10,
         alignItems: "flex-start",
       }}

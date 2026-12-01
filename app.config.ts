@@ -17,15 +17,14 @@ const config: ExpoConfig = {
     fallbackToCacheTimeout: 0,
   },
   scheme: "gaadipulse",
-  version: "3.0.0",
+  version: "4.0.0",
   orientation: "default",
   userInterfaceStyle: "automatic",
   icon: "./assets/brand/generated/app-icon.png",
   web: { favicon: "./assets/brand/generated/favicon.png" },
   android: {
-    versionCode: 37,
-    playStoreUrl:
-      "https://play.google.com/store/apps/details?id=com.pooniya.gaadipulse",
+    versionCode: 55,
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.pooniya.gaadipulse",
     softwareKeyboardLayoutMode: "resize",
     blockedPermissions: [
       "android.permission.READ_EXTERNAL_STORAGE",

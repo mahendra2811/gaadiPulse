@@ -543,7 +543,14 @@ export default function VehicleForm() {
       }
     >
       <VehicleComingSoon visible={comingSoon} onClose={() => setComingSoon(false)} />
-      <View style={{ width: "100%", maxWidth: 640, alignSelf: "center", gap: 12 }}>
+      <View
+        style={{
+          width: "100%",
+          maxWidth: step === 0 ? 1080 : 640,
+          alignSelf: "center",
+          gap: 12,
+        }}
+      >
         <WizardSteps
           step={step}
           titles={titles}

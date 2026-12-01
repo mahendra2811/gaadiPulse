@@ -61,6 +61,8 @@ export function Popup({
   footerContent,
   screenHeightFraction,
   maxWidth = 480,
+  placement = "bottom",
+  minHeight,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -71,6 +73,8 @@ export function Popup({
   footerContent?: ReactNode;
   screenHeightFraction?: number;
   maxWidth?: number;
+  placement?: "center" | "bottom";
+  minHeight?: number;
 }) {
   const c = useTheme();
   const register = useContext(BackgroundContext);
@@ -99,9 +103,12 @@ export function Popup({
         <View
           style={{
             flex: 1,
-            justifyContent: Platform.OS === "web" ? "center" : "flex-end",
+            justifyContent:
+              placement === "center" || Platform.OS === "web"
+                ? "center"
+                : "flex-end",
             alignItems: "center",
-            paddingHorizontal: 16,
+            paddingHorizontal: Math.max(16, inset.left, inset.right),
             paddingTop: Math.max(16, inset.top),
             paddingBottom: Math.max(16, inset.bottom),
           }}
@@ -118,6 +125,9 @@ export function Popup({
             style={{
               width: "100%",
               maxWidth,
+              minHeight: minHeight
+                ? Math.min(minHeight, availableHeight)
+                : undefined,
               height: screenHeightFraction
                 ? Math.min(height * screenHeightFraction, availableHeight)
                 : undefined,

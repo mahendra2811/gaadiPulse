@@ -57,11 +57,13 @@ export function Garage() {
   const columns =
     gridWidth < 260 || fontScale >= 1.8
       ? 1
-      : gridWidth >= 540 && fontScale < 1.5
+      : gridWidth >= 700 && fontScale < 1.5
         ? 3
         : 2;
   const cardWidth =
-    gridWidth > 0 ? (gridWidth - (columns - 1) * 10) / columns : undefined;
+    gridWidth > 0
+      ? Math.min((gridWidth - (columns - 1) * 10) / columns, 360)
+      : undefined;
   const colors = useTheme();
   const vehicles =
     query.data?.filter((v) =>
@@ -151,10 +153,11 @@ export function Garage() {
                   }
                   style={{
                     width: "100%",
-                    maxWidth: 640,
+                    maxWidth: 1080,
                     alignSelf: "center",
                     flexDirection: "row",
                     flexWrap: "wrap",
+                    justifyContent: "center",
                     alignItems: "stretch",
                     gap: 10,
                   }}

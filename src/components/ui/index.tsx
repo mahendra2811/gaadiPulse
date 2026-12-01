@@ -523,12 +523,14 @@ export function Sheet({
   children,
   title,
   showCloseButton = true,
+  minHeight,
 }: {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
   title?: string;
   showCloseButton?: boolean;
+  minHeight?: number;
 }) {
   return (
     <Popup
@@ -536,6 +538,7 @@ export function Sheet({
       onClose={onClose}
       title={title}
       showCloseButton={showCloseButton}
+      minHeight={minHeight}
     >
       {children}
     </Popup>

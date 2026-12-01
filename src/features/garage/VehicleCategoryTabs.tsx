@@ -22,7 +22,14 @@ export function VehicleCategoryTabs({
   return (
     <View
       accessibilityRole="radiogroup"
-      style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
+      style={{
+        width: "100%",
+        maxWidth: 640,
+        alignSelf: "center",
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: 8,
+      }}
     >
       {options.map((category) => {
         const selected = value === category;

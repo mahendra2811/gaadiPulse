@@ -671,7 +671,12 @@ export function RecordsList({
               ))
           )}
           {detailId && v && (
-            <Sheet visible title={r("detail")} onClose={() => setDetailId(null)}>
+            <Sheet
+              visible
+              title={r("detail")}
+              onClose={() => setDetailId(null)}
+              minHeight={380}
+            >
               <RecordDetail
                 context={{ kind, id: detailId, vehicle: v.id }}
                 onClose={() => setDetailId(null)}
@@ -2206,9 +2211,11 @@ export function RecordDetail({
     <DetailContainer
       embedded={!!context}
       title={r("detail")}
-      loading={query.isPending || busy}
+      loading={context ? busy : query.isPending || busy}
     >
-      {query.error ? (
+      {query.isPending && financialRecord && context ? (
+        <PageSkeleton shape="recordDetail" />
+      ) : query.error ? (
         <ErrorState message={query.error.message} retry={() => void query.refetch()} />
       ) : row ? (
         <>
